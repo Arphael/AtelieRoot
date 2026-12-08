@@ -37,8 +37,10 @@ function renameNode(n){
   });
 }
 function cloneTree(n){
-  const c = Object.assign({}, n, { id: uid() });
-  if (n.type === 'doc') state.docs[c.id] = state.docs[n.id] || '<p><br></p>';
+  // a copy is a new file: it must not keep the original's path (saving would move the original); its images are
+  // copied next to it from the folder of the original (90-images.js)
+  const c = Object.assign({}, n, { id: uid() }); delete c.path;
+  if (n.type === 'doc'){ state.docs[c.id] = state.docs[n.id] || '<p><br></p>'; if (n.path) c.copyFrom = n.path; }
   if (n.children) c.children = n.children.map(cloneTree);
   return c;
 }

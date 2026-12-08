@@ -23,7 +23,13 @@ body.reading .wrapc,body.focus .wrapc{padding-top:calc(50vh - 1.2em);padding-bot
 body.reading .ed{font-size:var(--rd-size,18px);caret-color:transparent;cursor:default}
 body.reading .ed a{cursor:pointer}
 body.reading.rd-para .ed>*{opacity:.25;transition:opacity .25s}
-body.reading.rd-para .ed>[data-rd-cur]{opacity:1}
+body.reading.rd-para .ed>[data-rd-cur],body.reading.rd-para .ed>[data-rd-near]{opacity:1}
+/* a soft fade at the top and bottom edges of the page: in the editor only on an edge with more text past it
+   (57-scroll-position.js sets fade-t / fade-b), so the first and last lines are never hidden; reading mode always */
+#scroll,#scroll2{--fade-t:0px;--fade-b:0px;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 var(--fade-t),#000 calc(100% - var(--fade-b)),transparent);mask-image:linear-gradient(to bottom,transparent,#000 var(--fade-t),#000 calc(100% - var(--fade-b)),transparent)}
+#scroll.fade-t,#scroll2.fade-t{--fade-t:40px}
+#scroll.fade-b,#scroll2.fade-b{--fade-b:40px}
+body.reading #scroll,body.reading #scroll2{--fade-t:80px;--fade-b:80px}
 /* the word guide (CSS Custom Highlight API: no element is added to the text) */
 ::highlight(rd-word){background-color:color-mix(in srgb,var(--accent) 32%,transparent);color:var(--ink-strong)}
 #readPanel{position:fixed;left:50%;bottom:18px;transform:translate(-50%,12px);z-index:46;display:none;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;width:max-content;

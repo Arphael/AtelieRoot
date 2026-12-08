@@ -128,6 +128,12 @@ builds need code signing to open without warnings, and an update checker would b
 - [x] Names Windows cannot handle (trailing space or dot, `CON`, `NUL`...) refused by the server and the desktop app.
 - [x] Dependabot updates (Tauri, ESLint, Tauri CLI, CodeQL v4, Scorecard).
 
+## S11 - Reading mode and images that follow their document (done, v2.2.2)
+
+- [x] Reading mode: short titles and lines light up while scrolling by hand.
+- [x] A duplicate is a new file (moving it no longer moves the original).
+- [x] Images go to the folder the document is in now; moving, renaming or duplicating takes them along and rewrites the links.
+
 ## S6 - New features (backlog, by priority)
 
 | Feature                                       | Complexity | Notes                                    |

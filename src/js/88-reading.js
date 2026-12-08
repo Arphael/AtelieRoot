@@ -75,8 +75,15 @@ function rdAtLine(){
   const n = Rd.words.length; if (!n) return 0;
   const y = rdLine(); let lo = 0, hi = n - 1;
   while (lo < hi){ const mid = (lo + hi) >> 1, r = rdWordRange(mid).getBoundingClientRect(); if (r.bottom < y) lo = mid + 1; else hi = mid; }
+  // the reading height between two blocks (a short title and the paragraph after it): the nearer one wins,
+  // so a title that just went past is not skipped for the paragraph below
+  if (lo > 0 && rdBlockOf(lo - 1) !== rdBlockOf(lo)){
+    const above = y - rdWordRange(lo - 1).getBoundingClientRect().bottom, below = Math.max(0, rdWordRange(lo).getBoundingClientRect().top - y);
+    if (above < below) return lo - 1;
+  }
   return lo;
 }
+function rdBlockOf(i){ const x = Rd.words[i]; let b = x ? x.n : null; while (b && b.parentNode !== ed) b = b.parentNode; return b; }
 function rdPaint(){
   if (!Rd.on) return;
   const r = rdWordRange(Rd.idx);
@@ -84,6 +91,13 @@ function rdPaint(){
   let blk = r ? r.startContainer : null; while (blk && blk.parentNode !== ed) blk = blk.parentNode;
   ed.querySelectorAll('[data-rd-cur]').forEach(x => { if (x !== blk) x.removeAttribute('data-rd-cur'); });
   if (blk && blk.setAttribute) blk.setAttribute('data-rd-cur', '');
+  // one paragraph at a time: the blocks near the reading height are lit too, so short paragraphs in a row are not
+  // jumped over by a wheel notch (about 100 px) and each one is seen whole at some stop
+  const y = rdLine(), near = rdPrefs().para ? 60 : -1;
+  for (const x of ed.children){
+    const b = x.getBoundingClientRect(), on = near >= 0 && b.bottom >= y - near && b.top <= y + near;
+    if (on !== x.hasAttribute('data-rd-near')) x.toggleAttribute('data-rd-near', on);
+  }
   // progress and time left: the words still to read at the speed
   const p = rdPrefs(), n = Math.max(1, Rd.words.length), done = Math.min(1, Rd.idx / Math.max(1, n - 1)), min = Math.ceil((n - Rd.idx) / p.wpm);
   rdPanel.querySelector('.rd-bar i').style.width = (done * 100).toFixed(1) + '%';
@@ -146,7 +160,7 @@ function toggleReading(force){
     rdPlay(false);
     Rd.on = false;
     if (window.CSS && CSS.highlights) CSS.highlights.delete('rd-word');
-    ed.querySelectorAll('[data-rd-cur]').forEach(x => x.removeAttribute('data-rd-cur'));
+    ed.querySelectorAll('[data-rd-cur],[data-rd-near]').forEach(x => { x.removeAttribute('data-rd-cur'); x.removeAttribute('data-rd-near'); });
     rdPanel.classList.remove('show');
     // you stay where you were reading (WebKit scrolls to the cursor on focus even with preventScroll: it goes inside too)
     rdKeepPlace(() => { document.body.classList.remove('reading', 'rd-para'); ed.setAttribute('contenteditable', Rd.prevEditable); ed.focus({ preventScroll: true }); });
@@ -165,11 +179,15 @@ rdPanel.addEventListener('click', e => {
 });
 rdPanel.querySelector('[data-rd="speed"]').addEventListener('input', e => { rdSave({ wpm: +e.target.value }); rdLabels(); rdPaint(); rdShowPanel(); });
 // scrolling by hand (wheel, touch, scroll bar, keys): the guide goes to the word at the reading height
-let rdHandT = 0;
+// While the page moves the current block follows every frame (each block that passes the reading height lights up,
+// short titles too), and once more when it stops.
+let rdHandT = 0, rdHandRaf = 0;
+const rdHandUpdate = () => { rdHandRaf = 0; if (Rd.on){ Rd.idx = rdAtLine(); rdPaint(); } };
 const rdByHand = () => {
   if (!Rd.on) return;
   Rd.hand = Date.now(); clearTimeout(rdHandT);
-  rdHandT = setTimeout(() => { if (Rd.on){ Rd.idx = rdAtLine(); rdPaint(); } }, 150);
+  if (!rdHandRaf) rdHandRaf = requestAnimationFrame(rdHandUpdate);
+  rdHandT = setTimeout(rdHandUpdate, 150);
 };
 [scroll1, scroll2].forEach(sc => {
   sc.addEventListener('wheel', rdByHand, { passive: true });

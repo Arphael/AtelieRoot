@@ -20,7 +20,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 
-const VERSION = '2.2.1';
+const VERSION = '2.2.2';
 const MAX_BODY = 25 * 1024 * 1024;           // 25 MB por escritura
 const MAX_MANY = 500;                        // rutas por POST /api/files
 const MAX_ENTRIES = 50000;

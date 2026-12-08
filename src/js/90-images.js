@@ -19,13 +19,9 @@ const ImgStore = window.__IMG_STORE || {           // temporary mode
 };
 // path of an image written in a document, from the folder of that document ("../x.png" works; leaving the folder does not)
 function imgFullPath(src, docId){
-  const n = findNode(docId), base = Workspace.active && n && n.path ? wsDir(n.path) : '';
-  const out = base ? base.split('/') : [];
-  for (const part of decodeURIComponent(src).split('/')){
-    if (!part || part === '.') continue;
-    if (part === '..'){ if (!out.length) return null; out.pop(); } else out.push(part);
-  }
-  return out.join('/');
+  const n = findNode(docId);
+  const p = n && (n.path || n.copyFrom);                       // a copy not saved yet: its links are still the original's
+  return imgJoin(Workspace.active && p ? wsDir(p) : '', src);
 }
 const imgDataUrl = blob => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(''); r.readAsDataURL(blob); });
 async function imgLoad(full){
@@ -88,6 +84,60 @@ function imgAssetsOf(docPath, be){
   return { full: (label ? label + '/' : '') + '.atelieroot/assets/' + sub, rel: '../'.repeat(dir ? dir.split('/').length : 0) + '.atelieroot/assets/' + sub };
 }
 
+/* ---- images follow their document ---- */
+// After the tree is saved, a document now in another folder (moved, its folder renamed or moved, or a copy) gets
+// its images in its own .atelieroot/assets/ folder and its links point there. Files are copied, never moved: an
+// image no document uses any more goes to the trash with the sweep below, so Ctrl+Z can still bring it back.
+function imgJoin(dir, src){
+  const out = dir ? dir.split('/') : [];
+  for (const part of decodeURIComponent(src).split('/')){
+    if (!part || part === '.') continue;
+    if (part === '..'){ if (!out.length) return null; out.pop(); } else out.push(part);
+  }
+  return out.join('/');
+}
+async function imgFollow(before){
+  const W = Workspace, be = W.be, docs = [];
+  walk(state.tree, n => { if (n.type === 'doc') docs.push(n); });
+  for (const n of docs){
+    const from = n.copyFrom || before.get(n.id); delete n.copyFrom;
+    if (!from || !n.path || !be.readBin || !be.writeBin || wsDir(from) === wsDir(n.path)) continue;
+    const html = state.docs[n.id]; if (typeof html !== 'string' || !/<img\b/.test(html)) continue;
+    const at = imgAssetsOf(n.path, be), map = new Map();
+    const re = /(<img\b[^>]*?\s(?:data-md-src|src)=")([^"]+)(")/g; let m;
+    while ((m = re.exec(html))){
+      const src = m[2]; if (map.has(src) || !imgIsLocal(src)) continue;
+      const full = imgJoin(wsDir(from), src.replace(/&amp;/g, '&'));
+      if (!full || !imgAssetSplit(full)) continue;                                          // only what AtelieRoot keeps in .atelieroot/assets/
+      const name = src.split('/').pop(), dest = imgJoin('', at.full + decodeURIComponent(name));
+      if (dest !== full){
+        try { await be.writeBin(dest, new Uint8Array(await be.readBin(full))); }
+        catch(e){ console.warn('images: could not copy', full, e); continue; }
+        if (Img.cache.has(full)) Img.cache.set(dest, Img.cache.get(full));
+      }
+      map.set(src, at.rel + name);
+    }
+    if (!map.size) continue;
+    const fix = s => s.replace(re, (all, a, src, z) => map.has(src) ? a + map.get(src) + z : all);
+    state.docs[n.id] = fix(html);
+    [ed1, ed2].forEach(h => {
+      if (imgDocOf(h) !== n.id) return;
+      h.querySelectorAll('img[data-md-src]').forEach(im => {
+        const s = im.getAttribute('data-md-src'); if (!map.has(s)) return;
+        if (im.hasAttribute('data-img-missing')){ im.removeAttribute('data-md-src'); im.removeAttribute('data-img-missing'); im.setAttribute('src', map.get(s)); }   // shown again from its new place
+        else im.setAttribute('data-md-src', map.get(s));
+      });
+      imgResolve(h, n.id);
+    });
+  }
+}
+const imgSyncTree = wsSyncTree;
+wsSyncTree = async () => {
+  const before = new Map(); for (const [id, r] of (Workspace.nodes || new Map())) if (r.type === 'doc' && r.path) before.set(id, r.path);
+  await imgSyncTree();
+  try { await imgFollow(before); } catch(e){ console.warn('images: follow', e); }
+};
+
 /* ---- adding images ---- */
 const imgSlug = s => (String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'imagen').slice(0, 40);
 const imgStamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()); };
@@ -97,7 +147,8 @@ async function imgSave(file){
   if (file.size > IMG_MAX){ toast(T('msg.img-big', { n: 10 })); return null; }
   const W = Workspace;
   let n = findNode(state.current); if (!n) return null;
-  if (W.active && !n.path){ stash(); await wsSchedule(true); n = findNode(state.current); if (!n || !n.path){ toast(T('ws.save-failed')); return null; } }
+  // saved first: a document just moved, renamed or duplicated gets its real place, and the image goes to that folder
+  if (W.active){ stash(); await wsSchedule(true); n = findNode(state.current); if (!n || !n.path){ toast(T('ws.save-failed')); return null; } }
   if (W.active && !W.be.writeBin){ toast(T('msg.img-no-backend')); return null; }
   const name = imgSlug(n.name) + '-' + imgStamp() + '-' + Math.random().toString(36).slice(2, 5) + '.' + ext, at = imgAssetsOf(W.active ? n.path : '', W.be);
   const rel = at.rel + name, full = at.full + name, blob = file.slice(0, file.size, file.type);

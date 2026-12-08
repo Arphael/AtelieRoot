@@ -23,3 +23,14 @@ function ensureCaretVisible(){
   else if (rc.bottom > sr.bottom - 40) scroll.scrollTop += rc.bottom - sr.bottom + 80;
 }
 
+// the soft fade at the edges of the page (24-reading-images.css): only where there is more text past the edge
+function edgeFade(sc){
+  const top = sc.scrollTop > 1, bottom = sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1;
+  if (sc.classList.contains('fade-t') !== top) sc.classList.toggle('fade-t', top);
+  if (sc.classList.contains('fade-b') !== bottom) sc.classList.toggle('fade-b', bottom);
+}
+[scroll1, scroll2].forEach(sc => {
+  sc.addEventListener('scroll', () => edgeFade(sc), { passive: true });
+  new ResizeObserver(() => edgeFade(sc)).observe(sc);
+  new MutationObserver(() => edgeFade(sc)).observe(sc, { childList: true, subtree: true, characterData: true });
+});

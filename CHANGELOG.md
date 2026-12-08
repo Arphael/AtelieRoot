@@ -5,6 +5,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-08
+
+### Fixed
+- **Duplicating a document and moving the copy moved the original.** The copy kept the original's place on the disk, so the next save renamed the original's `.md` into the copy's new folder. A copy is now always a new file.
+- **Images follow their document.** A new image goes to `.atelieroot/assets/` under the folder the document is in at that moment (the one you created and named), also right after moving, renaming or duplicating it. A document moved to another folder (or whose folder is renamed or moved) takes its images to the matching `.atelieroot/assets/` folder and its links are rewritten; a copy gets its own copies of the images. Images no document uses any more go to the trash, as before.
+- Reading mode: short titles and lines between long paragraphs light up when you scroll by hand. The current block now follows the page while it moves (it waited until you stopped), and when you stop between a title and the next paragraph the nearer one is the current block. With «one paragraph at a time», the blocks right around the reading height are lit too, so a wheel notch never jumps over short paragraphs in a row.
+
+### Added
+- A soft fade at the top and bottom edges of the page: in reading mode always, in the editor only on an edge with more text past it (the first and last lines are never covered).
+
+### Tests
+- Browser tests for the duplicate-and-move steps with images, a document moved deeper, a renamed folder, and smooth wheel scrolling through short titles in reading mode.
+
 ## [2.2.1] - 2026-11-27
 
 ### Security

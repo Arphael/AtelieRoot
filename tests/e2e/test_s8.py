@@ -227,8 +227,10 @@ async def main():
     check('   ...the speed is in words per minute and remembered', await pg.evaluate("rdPrefs().wpm") == 260)
     check('   ...200 words per minute unless you change it', await pg.evaluate("RD_DEF.wpm") == 200)
     await pg.click('#readPanel [data-rd="para"]'); await pg.wait_for_timeout(450)
-    op = await pg.evaluate("[...ed.children].filter(c => getComputedStyle(c).opacity === '1').map(c => c.contains(Rd.words[Rd.idx].n))")
-    check('   ...by paragraph: only the paragraph of the guide word is bright', op == [True], op)
+    # v2.2.2: the blocks right around the reading height (60 px) are bright too, so short paragraphs are not skipped
+    op = await pg.evaluate("(() => { const y = rdLine(); return [...ed.children].filter(c => getComputedStyle(c).opacity === '1').map(c => { const r = c.getBoundingClientRect(); return c.contains(Rd.words[Rd.idx].n) ? 'guide' : (r.bottom >= y - 60 && r.top <= y + 60 ? 'near' : 'far'); }); })()")
+    dim = await pg.evaluate("[...ed.children].filter(c => getComputedStyle(c).opacity !== '1').length")
+    check('   ...by paragraph: the paragraph of the guide word is bright, only blocks at the reading height with it, the rest dim', 'guide' in op and 'far' not in op and dim > 0, [op, dim])
     s0 = await pg.evaluate("parseFloat(getComputedStyle(ed).fontSize)")
     await pg.click('#readPanel [data-rd="size+"]'); await pg.click('#readPanel [data-rd="size+"]')
     check('   ...A+ makes the text bigger', await pg.evaluate("parseFloat(getComputedStyle(ed).fontSize)") == s0 + 2)
