@@ -8,6 +8,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ### Security
 - Dependencies with known vulnerabilities updated: `cookie` 0.18.4 (desktop app), `cross-spawn` 7.1.2 and `minimatch` 11.0.10 (development only). The fixed `minimatch` version in `overrides` is gone: it kept Dependabot from updating it.
 
+### Changed
+- Dependencies: Tauri 2.13.1, tauri-build 2.8.1, dialog plugin 2.9.0, serde 1.0.230, serde_json 1.0.157, Tauri CLI 2.13.1, ESLint 10.17.0, globals 17.15.1; CI: setup-node 7.2.0, CodeQL action 4.39.6, action-gh-release 3.0.5.
+
 ### Tests
 - The link bar test waits for the bar instead of a fixed time (it failed on slow machines).
 
