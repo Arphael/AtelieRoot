@@ -146,6 +146,21 @@ async def main():
     await until(lambda: pg.evaluate("Workspace.active && !(Workspace.be && Workspace.be.multi) && !state.tree.some(n => n.name === 'wsB')"))
     check('«Remove from the workspace»: only A is left (as one folder)', sorted(await names()) == ['a'], await names())
     check('   ...and nothing in B changed', 'b.md' in await pg.evaluate("__disk.files('wsB')") and 'a2.md' in await pg.evaluate("__disk.files('wsB')"))
+
+    print('=== locked list item and code, saved and read again ===')
+    await pg.evaluate("""() => { const n = { id: uid(), type: 'doc', name: 'marcas', mod: Date.now() }; state.tree.push(n);
+      state.docs[n.id] = domFromMd('1. uno\\n2. dos\\n3. tres\\n\\n```js\\nsecreto()\\n```\\n\\nfin'); renderTree(); openDoc(n.id);
+      setBlockSel([ed.querySelectorAll('li')[1], ed.querySelector('.cb')]); toggleNoCopyBlocks(); clearBlockSel(); save(true); }""")
+    await pg.evaluate("wsSaveNow()"); await asyncio.sleep(0.4)
+    disk = await pg.evaluate("__disk.read('wsA/marcas.md')") or ''
+    check('the .md has everything and no marks', '2. dos' in disk and 'secreto()' in disk and 'nocopy' not in disk, disk)
+    await pg.reload(); await pg.wait_for_timeout(400)
+    await until(lambda: pg.evaluate("Workspace.active && state.tree.some(n => n.name === 'marcas')"))
+    await pg.evaluate("openDoc(state.tree.find(n => n.name === 'marcas').id)")
+    got = await pg.evaluate("[[...ed.querySelectorAll('li')].map(x => x.textContent).join(), [...ed.querySelectorAll('span[data-nocopy]')].map(x => x.textContent).join(), !!ed.querySelector('.cb[data-nocopy]')]")
+    check('after reloading: the list is whole and both locks are there', got == ['uno,dos,tres', 'dos', True], got)
+    await pg.evaluate("document.getElementById('tidyBtn').click()"); await pg.evaluate("wsSaveNow()"); await asyncio.sleep(0.4)
+    check('   ...and after «Tidy» too', await pg.evaluate("!!ed.querySelector('.cb[data-nocopy]') && ed.querySelector('span[data-nocopy]').textContent") == 'dos' and 'secreto' not in await pg.evaluate("docMdForCopy()") and await pg.evaluate("__disk.read('wsA/marcas.md')") == disk, await pg.evaluate("ed.innerHTML"))
     check('no page errors', not errs, errs)
     await b.close()
   srv.shutdown()

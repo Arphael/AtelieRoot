@@ -47,12 +47,13 @@ function wsCaptureCmts(root){
   });
   return out;
 }
-// text offsets -> a range inside el
+// text offsets -> a range inside el (it starts in the node that holds its first character: starting at the end of the
+// previous one, a mark on a whole list item or cell would split the list or the row)
 function wsRangeAt(el, start, end){
   const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n, pos = 0, r = null;
   while ((n = w.nextNode())){
     const len = n.nodeValue.length;
-    if (!r && start <= pos + len){ r = document.createRange(); r.setStart(n, start - pos); }
+    if (!r && start < pos + len){ r = document.createRange(); r.setStart(n, start - pos); }
     if (r && end <= pos + len){ r.setEnd(n, end - pos); return r; }
     pos += len;
   }
@@ -78,15 +79,22 @@ function wsApplyCmts(root, list){
 // «do not copy» marks (87-no-copy.js): block index, offset and the text; if the text is gone the mark goes too
 function wsCaptureNoCopy(root){
   const blocks = [...root.children];
+  const code = blocks.map((b, i) => b.matches('.cb[data-nocopy]') ? { b: i, cb: 1, q: wsCodeText(b) } : null).filter(Boolean);     // a code block, whole
   return [...root.querySelectorAll('span[data-nocopy]')].map(sp => {
     let b = sp; while (b.parentNode && b.parentNode !== root) b = b.parentNode;
     const r = root.ownerDocument.createRange(); r.setStart(b, 0); r.setEndBefore(sp);
     return { b: blocks.indexOf(b), s: r.toString().length, q: sp.textContent };
-  }).filter(x => x.q);
+  }).filter(x => x.q).concat(code);
 }
+const wsCodeText = cb => { const s = cb.querySelector(SRC); return s ? s.textContent.replace(/\n+$/, '') : ''; };
 function wsApplyNoCopy(root, list){
   const blocks = [...root.children];
   list.forEach(c => {
+    if (c.cb){
+      const is = x => !!x && x.classList.contains('cb') && wsCodeText(x) === c.q, x = is(blocks[c.b]) ? blocks[c.b] : blocks.find(is);
+      if (x) x.setAttribute('data-nocopy', '');
+      return;
+    }
     let r = null; const b = blocks[c.b];
     if (b && b.textContent.substr(c.s, c.q.length) === c.q) r = wsRangeAt(b, c.s, c.s + c.q.length);
     if (!r) for (const x of blocks){ const i = x.textContent.indexOf(c.q); if (i >= 0){ r = wsRangeAt(x, i, i + c.q.length); if (r) break; } }

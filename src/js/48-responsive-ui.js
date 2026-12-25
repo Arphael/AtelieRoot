@@ -3,8 +3,9 @@
 // orden en que se esconden: primero lo menos usado
 const OVF_ORDER = ['#unlinkBtn','#imgBtn','[data-block="hr"]','[data-fmt="clear"]','[data-fmt="strike"]','#focusBtn','#swBtn','#splitBtn',
   '#outBtn','#inBtn','[data-cmd="redo"]','[data-block="quote"]','[data-block="table"]','#findBtn','[data-block="pre"]','#linkBtn',
-  '[data-block="task"]','#copyRich','#pvBtn','#olBtn','#phBtn','#exportBtn','#langBtn','#themeBtn','[data-fmt="code"]','#tidyBtn',
-  '[data-block="ol"]','[data-block="ul"]','[data-fmt="italic"]','[data-fmt="bold"]','[data-cmd="undo"]','#hBtn'];
+  '[data-block="task"]','[data-fmt="code"]','[data-block="ol"]','[data-block="ul"]','[data-fmt="italic"]','[data-fmt="bold"]','[data-cmd="undo"]','#hBtn','#olBtn'];
+// then the right-hand tools, one by one, to the Tools panel; #copyMd and #copyRich are not here: they never leave the bar
+const OVF_GROUP = ['#langBtn','#themeBtn','#phBtn','#pvBtn','#tidyBtn','#exportBtn'];
 const bar = $('#bar'), moreBtn = $('#moreBtn'), moreMenu = $('#moreMenu');
 function fixSeps(){
   const seq = [...bar.querySelectorAll('.tb, .sep')].filter(el => el !== moreBtn);
@@ -19,37 +20,40 @@ function fixSeps(){
   });
   if (prevVisible && prevVisible.classList.contains('sep')) prevVisible.classList.add('ovf');
 }
-// the right-hand group (live Markdown ... language) goes whole to the tools panel (84-tools-panel.js) when it does not fit;
-// the view tools that overflow are also there, so «More» keeps only formatting and insert tools
+// tools of the right-hand group (live Markdown ... language) and view tools that do not fit are in the tools panel
+// (84-tools-panel.js), so «More» keeps only formatting and insert tools
 const toolGroup = bar.querySelector('.tb-group'), toolsBtn = $('#toolsBtn');
 const VIEW_TOOLS = ['#findBtn', '#swBtn', '#splitBtn', '#olBtn', '#focusBtn'];
 const overflowing = () => bar.scrollWidth > bar.clientWidth + 1;
-// hides tools in OVF_ORDER until the bar fits; returns true if it reached a tool of the right-hand group
-function fitPass(groupOut){
-  OVF_ORDER.forEach(sel => { const el = bar.querySelector(sel); if (el) el.classList.remove('ovf'); });
-  toolGroup.classList.toggle('ovf', groupOut); toolsBtn.classList.toggle('ovf', !groupOut);
-  moreBtn.classList.add('ovf');
-  fixSeps();
-  let i = 0;
-  while (overflowing() && i < OVF_ORDER.length){
-    const el = bar.querySelector(OVF_ORDER[i++]);
-    if (!el) continue;
-    if (toolGroup.contains(el)){ if (!groupOut) return true; continue; }
-    el.classList.add('ovf');
-    if (VIEW_TOOLS.some(s => el.matches(s))) toolsBtn.classList.remove('ovf');
-    else moreBtn.classList.remove('ovf');
+const inPanel = el => toolGroup.contains(el) || VIEW_TOOLS.some(s => el.matches(s));
+function fitBar(){
+  const phone = innerWidth <= 600;                                 // phones: the whole group in the panel, «Copy» in the header
+  const els = (phone ? OVF_ORDER : [...OVF_ORDER, ...OVF_GROUP]).map(s => bar.querySelector(s)).filter(Boolean), out = [];
+  const paint = () => {
+    toolsBtn.classList.toggle('ovf', !phone && !out.some(inPanel));
+    moreBtn.classList.toggle('ovf', !out.some(el => !inPanel(el)));
     fixSeps();
+  };
+  bar.querySelectorAll('.tb.ovf').forEach(el => el.classList.remove('ovf'));
+  toolGroup.classList.toggle('ovf', phone);
+  paint();
+  for (const el of els){
+    if (!overflowing()) break;
+    el.classList.add('ovf'); out.push(el); paint();
   }
-  return false;
+  // a wide tool that left may have made room for smaller ones: the most used come back first
+  for (const el of out.slice(0, -1).reverse()){
+    const i = out.indexOf(el);
+    el.classList.remove('ovf'); out.splice(i, 1); paint();
+    if (overflowing()){ el.classList.add('ovf'); out.splice(i, 0, el); paint(); }
+  }
 }
-// when the group's turn comes it leaves whole, and the bar is laid out again without it: the freed space
-// brings back the tools hidden before (no empty gap with half the tools in «More»)
-function fitBar(){ if (fitPass(false)) fitPass(true); }
 let fitRaf = 0;
 const scheduleFit = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitBar); };
 if (window.ResizeObserver) new ResizeObserver(scheduleFit).observe(bar);
-// si cambia el texto de un botón (nivel de bloque, contador de marcadores), se recalcula
-new MutationObserver(scheduleFit).observe(bar, { subtree: true, characterData: true, childList: true });
+// only the width of the bar and the language change what fits: never the document (its block label and placeholder
+// counter have a fixed width in 03-toolbar.css)
+document.addEventListener('langchange', scheduleFit);
 addEventListener('resize', fitBar);
 moreMenu.addEventListener('mousedown', e => e.preventDefault());
 moreBtn.addEventListener('mousedown', e => e.preventDefault());
@@ -57,7 +61,7 @@ moreBtn.onclick = e => {
   e.stopPropagation();
   moreMenu.innerHTML = '';
   // se listan en el orden en que aparecen en la barra
-  [...bar.querySelectorAll('.tb.ovf')].filter(el => el !== moreBtn && el !== toolsBtn && !VIEW_TOOLS.some(s => el.matches(s))).forEach(el => {
+  [...bar.querySelectorAll('.tb.ovf')].filter(el => el !== moreBtn && el !== toolsBtn && !inPanel(el)).forEach(el => {
     const b = document.createElement('button');
     const label = (el.getAttribute('title') || el.getAttribute('aria-label') || el.textContent).trim();
     b.innerHTML = '<span style="display:inline-flex;width:20px;justify-content:center;vertical-align:middle;margin-right:8px;color:var(--ink-dim)"></span><span></span>';

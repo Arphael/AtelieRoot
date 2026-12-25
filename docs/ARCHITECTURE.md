@@ -111,17 +111,17 @@ by `src/index.html`:
 | `45-outline-focus-switcher.js` | Outline, focus mode, quick switcher                                    |
 | `46-import-md.js`              | Import `.md` files                                                     |
 | `47-autopair-shortcuts.js`     | Auto-closing pairs, global shortcuts                                   |
-| `48-responsive-ui.js`          | Adaptive toolbar ("Más" overflow), small screens                       |
+| `48-responsive-ui.js`          | Adaptive toolbar ("Más" overflow; the copy buttons never leave), small screens |
 | `49-tree-ui-trash.js`          | Tree: drop, row menu, duplicate, move to; trash                        |
 | `50-wikilinks.js`              | `[[name]]` links between documents                                     |
-| `51-block-selection.js`        | Block selection and dragging                                           |
+| `51-block-selection.js`        | Selection of blocks and list items, dragging                           |
 | `52-folding.js`                | Fold sections                                                          |
 | `53-split-view.js`             | Split view                                                             |
 | `54-command-palette.js`        | Command palette                                                        |
 | `55-enter-paragraphs.js`       | Enter in paragraphs                                                    |
 | `56-tab-sync.js`               | Safe saving across tabs (temporary mode)                               |
 | `57-scroll-position.js`        | Reading position per document                                          |
-| `58-line-moves.js`             | Move lines with Alt+Up/Down                                            |
+| `58-line-moves.js`             | Move one step (Alt+Up/Down, `stepThroughList`) or the whole block (Ctrl+Alt) |
 | `59-enter-shortcuts.js`        | Enter shortcuts (divider, quote); inline format exit                   |
 | `60-numbering.js`              | Connected numbering                                                    |
 | `61-linebreak-marks.js`        | Line-break marks                                                       |
@@ -151,7 +151,7 @@ by `src/index.html`:
 | `84-tools-panel.js`            | Tools panel for small screens                                          |
 | `85-about.js`                  | Version (`APP_SEMVER` = package.json, checked) and «About» with the project links |
 | `86-comments.js`               | Comments: `<span data-cmt>` anchors in the internal HTML, panel, orphans |
-| `87-no-copy.js`                | «Do not copy» marks: `<span data-nocopy>`, left out of copies (`stripNoCopy`), kept in `state.json` |
+| `87-no-copy.js`                | «Do not copy» marks: `<span data-nocopy>` and `.cb[data-nocopy]` (code, whole), left out of copies (`stripNoCopy`), kept in `state.json` |
 | `88-reading.js`                | Reading mode: read only, word guide (CSS Highlight API, words per minute), floating panel |
 | `89-multi-ui.js`               | Several folders: tree rules (open folders stay on top, folders stay in their folder) |
 | `90-images.js`                 | Images: `.atelieroot/assets/<document folders>/`, `data-md-src` + blob URL in the editor, copies give images their full path on the disk (`imgAbsText`), v2.1 `assets/` migration, unused images to `.atelieroot/trash/images/` after a save (`imgSweep`) |

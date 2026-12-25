@@ -134,6 +134,13 @@ builds need code signing to open without warnings, and an update checker would b
 - [x] A duplicate is a new file (moving it no longer moves the original).
 - [x] Images go to the folder the document is in now; moving, renaming or duplicating takes them along and rewrites the links.
 
+## S12 - Lock from the green selection, step moves, steady toolbar (done, v2.3.0)
+
+- [x] "Do not copy" in the menu of the green selection and on whole code blocks; its copies respect the marks.
+- [x] The green selection works on single list items.
+- [x] `Alt+Up/Down` one step at a time, also a paragraph through a list; `Ctrl+Alt+Up/Down` the whole block.
+- [x] The copy buttons always stay in the toolbar.
+
 ## S6 - New features (backlog, by priority)
 
 | Feature                                       | Complexity | Notes                                    |

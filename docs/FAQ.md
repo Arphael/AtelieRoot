@@ -49,7 +49,8 @@ The copy carries the image inside the formatted text. Some chats only take image
 the image -> "Copy image" and paste that.
 
 **What does "Do not copy" protect?**
-Marked text is left out of copies made in AtelieRoot (`Ctrl+C`, the copy buttons). It is still in the `.md`, a
+Marked text and code blocks are left out of copies made in AtelieRoot (`Ctrl+C`, the copy buttons; only a code
+block's own copy button still copies it). It is still in the `.md`, a
 plain file any other program can open; cut, exports and screenshots are not affected.
 
 **I opened two folders. Where is the state of each?**

@@ -5,6 +5,7 @@ const docMd = () => tidyMd(mdFromDom(ed));
 function selectionMd(strip){
   const s = getSelection();
   if (!s.rangeCount || s.isCollapsed || !ed.contains(s.anchorNode)) return null;
+  if (strip && ncInside()) return '';
   const host = document.createElement('div');
   host.appendChild(s.getRangeAt(0).cloneContents());
   if (strip) stripNoCopy(host);
@@ -23,9 +24,10 @@ function fallbackCopy(t){
   ta.remove();
 }
 $('#tidyBtn').onclick = () => tidyDocument();
-$('#copyMd').onclick = () => { copyText(withFills(selectionMd(true) || docMdForCopy())); toast(T('msg.copied-md')); };
+$('#copyMd').onclick = () => { if (!getSelection().isCollapsed && ncInside()) return toast(T('msg.nc-all')); copyText(withFills(selectionMd(true) || docMdForCopy())); toast(T('msg.copied-md')); };
 $('#copyRich').onclick = async () => {
   const s = getSelection();
+  if (!s.isCollapsed && ncInside()) return toast(T('msg.nc-all'));
   const host = document.createElement('div');
   if (s.rangeCount && !s.isCollapsed && ed.contains(s.anchorNode)) host.appendChild(s.getRangeAt(0).cloneContents());
   else host.innerHTML = ed.innerHTML;
@@ -42,6 +44,7 @@ $('#copyRich').onclick = async () => {
 ed.addEventListener('copy', e => {
   const trc = tableRect();
   if (trc && trc.multi){ e.preventDefault(); lineClip = null; writeTableClip(e, trc); return; }
+  if (ncInside()){ e.preventDefault(); toast(T('msg.nc-all')); return; }    // the clipboard keeps what it had
   const md = selectionMd(true);
   if (md === null){ if (getSelection().isCollapsed && setLineClipboard(e, true)){ e.preventDefault(); toast(T('msg.line-copied')); } return; }
   lineClip = null;

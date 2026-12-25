@@ -104,7 +104,8 @@ cursor, so the extra places are highlighted instead of blinking.
 | `Ctrl+E`                              | Inline code                                                    |
 | `Ctrl+K`                              | Link (`Ctrl+click` opens it)                                   |
 | `Tab` / `Shift+Tab`                   | Indent / outdent list items                                    |
-| `Alt+Up` / `Alt+Down`                 | Move the line or selected blocks                               |
+| `Alt+Up` / `Alt+Down`                 | Move one step: the line, the list item, or a paragraph through a list item by item |
+| `Ctrl+Alt+Up` / `Ctrl+Alt+Down`       | Move the whole block: the entire list, paragraph, table or code block |
 | `Shift+Alt+Up` / `Shift+Alt+Down`     | Duplicate the line or selected blocks                          |
 | `Ctrl+Shift+K` / `Shift+Del`          | Delete the current line                                        |
 | `Alt+Z`                               | Word wrap in code blocks and the live Markdown (on by default) |
@@ -127,9 +128,11 @@ marked "the commented text was deleted"; undo brings the text back with its comm
 
 ### Navigation and view
 
-On narrow windows and phones, the tools on the right of the toolbar (live Markdown, placeholders,
-tidy, copy, export, language, theme) move to the **Tools** panel: the sliders button at the end of the
-toolbar (or in the phone header) opens it from the right; Esc or a tap outside closes it.
+When the toolbar does not fit, formatting tools go to **"Más"** (More) first; then view tools, live
+Markdown, placeholders, tidy, export, language and theme go to the **Tools** panel: the sliders button at
+the end of the toolbar (or in the phone header) opens it from the right; Esc or a tap outside closes it.
+The two copy buttons always stay in the toolbar (on phones, "Copy" is in the header). Opening another
+document never changes the toolbar.
 
 The **EN/ES** button in the toolbar (or "Language" in the command palette) switches the interface
 between English and Spanish; your documents do not change. The first time, AtelieRoot follows your
@@ -175,13 +178,14 @@ window for its panel:
 ## 4. Organizing
 
 - **Sidebar**: folders and documents of your folder; hover a row to see its full name. Drag to reorder or move; right click for rename, duplicate, move to, delete, **Open with its program** (desktop app and dev server), **Show in Explorer**, **Copy path** (the full path, plain text) and **Copy relative path**. In the browser the first «Copy path» asks you to paste the folder's path once (the browser does not tell it), and «Show in Explorer» copies the folder's path to paste in the Explorer.
+- **Green selection**: click the `⋮⋮` handle next to a block, or drag a rectangle from the margin. In a list the handle selects the item under the mouse; click it again for the whole list. Its menu moves, duplicates, converts, copies, locks ("No copiar") and deletes. Dragging the handle moves the whole block.
 - **Click below the end** of a document (under a table, a code block or a list) to get an empty paragraph to write in.
 - **Search** (sidebar box): filters documents by name.
 - **Links between documents**: `[[name]]`. Click to open; missing targets look dotted.
 - **Outline** (toolbar): headings of the current document; the one you are in is highlighted, and it follows as you scroll.
 - **Split view**: two documents side by side.
 - **Placeholders** `[UPPERCASE_NAME]`: the `[ ]` button fills them all at once; values are saved per document.
-- **"Ordenar"** (Tidy): normalizes spacing, bullets, numbering and tables.
+- **"Ordenar"** (Tidy): normalizes spacing, bullets, numbering and tables. Comments, "do not copy" marks, folds and column widths stay.
 
 ## 5. Saving, outside changes and conflicts
 
@@ -203,7 +207,7 @@ window for its panel:
 - **"Copiar Markdown"**: the document as Markdown. **"Con formato"**: rich text for email or docs.
 - **Export** (toolbar): HTML file with the current theme, or `.md`.
 - **Theme**: light / dark (toolbar).
-- **Do not copy** (select text, then `Ctrl+K N`, right click or the palette): the text stays in the document and in the `.md` (soft dashed underline), but copies leave it out: `Ctrl+C` with or without a selection, "Copiar Markdown", "Con formato" and the live Markdown's copy button. Cut and exports keep it. The same action on a marked text removes the mark.
+- **Do not copy** (select text, then `Ctrl+K N`, right click or the palette; or select blocks with the `⋮⋮` handle and use "No copiar" in their menu): the text stays in the document and in the `.md` (soft dashed underline), but copies leave it out: `Ctrl+C` with or without a selection, "Copiar Markdown", "Con formato" and the live Markdown's copy button. Cut and exports keep it. The same action on a marked text removes the mark. A code block is marked whole, from the green selection; its own copy button still copies it.
 
 ## 8. Where things are stored
 

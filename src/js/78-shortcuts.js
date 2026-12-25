@@ -10,6 +10,7 @@ const KEYS = [
   { g: 'kb.g.select', k: 'Ctrl+Shift+← / →', t: 'kb.select-word' },
   { g: 'kb.g.select', k: 'Ctrl+A', t: 'kb.select-all' },
   { g: 'kb.g.edit', k: 'Alt+↑ / ↓', t: 'kb.move-line' },
+  { g: 'kb.g.edit', k: 'Ctrl+Alt+↑ / ↓', t: 'kb.move-block' },
   { g: 'kb.g.edit', k: 'Shift+Alt+↑ / ↓', t: 'kb.dup-line' },
   { g: 'kb.g.edit', k: 'Ctrl+Shift+K · Shift+Supr', t: 'kb.del-line' },
   { g: 'kb.g.edit', k: 'Ctrl+C · Ctrl+X', t: 'kb.cut-line' },
@@ -205,7 +206,7 @@ function startChord(){
   const s = getSelection();
   Chord.on = true; Chord.range = s.rangeCount && ed.contains(s.anchorNode) ? s.getRangeAt(0).cloneRange() : null;
   clearTimeout(Chord.t);
-  Chord.t = setTimeout(() => { if (!Chord.on) return; Chord.on = false; restoreChordSel(); $('#linkBtn').click(); }, 900);
+  Chord.t = setTimeout(() => { if (!Chord.on) return; Chord.on = false; restoreChordSel(); if (!B.sel.size) $('#linkBtn').click(); }, 900);
 }
 function restoreChordSel(){ if (Chord.range){ const s = getSelection(); s.removeAllRanges(); s.addRange(Chord.range); } }
 // the app's commands (Ctrl+K chords, F2, Ctrl+L, Alt+Z...) run from 91-keymap.js, where they can be changed

@@ -5,6 +5,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-25
+
+### Added
+- **"Do not copy" from the green selection.** The menu of the selected blocks has a "Do not copy" button ("Allow copying" when everything selected is already marked), and `Ctrl+K N` works there too. Code blocks can now be marked, always whole.
+- **The green selection works on single list items.** The `⋮⋮` handle appears next to the item under the mouse: a click selects that item, another click the whole list; dragging still moves the whole list. The selection rectangle over part of a list selects those items. Copy, duplicate, convert, delete and move work on them.
+- `Ctrl+Alt+Up` / `Ctrl+Alt+Down` move the whole block: the entire list from any of its items, a paragraph of several lines, a table, a code block.
+
+### Changed
+- `Alt+Up` / `Alt+Down` always go one step at a time: a paragraph next to a list goes through it item by item (it jumped the whole list), and the numbers continue after it. `Shift+Alt+Up` / `Shift+Alt+Down` still duplicate.
+
+### Fixed
+- **The copy buttons disappeared from the toolbar in some documents.** A few pixels (the block name, the placeholder counter) were enough to send the whole right-hand group to the Tools panel. Formatting tools now go to "More" first, then the other right-hand tools go to the panel one by one, and "Copy Markdown" and "Formatted" always stay (on phones, "Copy" is in the header). The toolbar now changes only with its width or the language, never with the document: the block name and the placeholder counter (`[3/12]`) have a fixed width.
+- Copying from the green selection (`Ctrl+C` or its menu) included text marked "do not copy"; so did selecting exactly the marked text. If everything selected is marked, a notice says so and the clipboard keeps what it had.
+- **"Tidy" removed the "do not copy" marks**, so the text could be copied again. It also removed comments, folded headings and column widths. All of them now stay, each on its own text.
+- **A list was split when its folder was opened again** if a whole item (not the first) was marked "do not copy" or had a comment: the item ended up between two empty ones.
+
+### Tests
+- Browser tests for the toolbar at every width from 610 to 1400 px, list items in the green selection, locked code, moving step by step, and what "Tidy" and reopening keep.
+
 ## [2.2.2] - 2026-12-08
 
 ### Fixed

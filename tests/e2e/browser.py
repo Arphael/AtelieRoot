@@ -4,7 +4,10 @@
   PLAYWRIGHT_CHROMIUM_PATH  ruta a un Chromium concreto (si no, Playwright usa el suyo)
 """
 import glob
+import http.server
 import os
+
+http.server.ThreadingHTTPServer.request_queue_size = 128      # for the tests with their own server (see tests/run.py)
 
 URL = os.environ.get('ATELIEROOT_URL', 'http://localhost:8765/index.html?test=1&lang=es')      # ?test=1: sin pantalla de bienvenida; lang=es: los textos comparados están en español
 

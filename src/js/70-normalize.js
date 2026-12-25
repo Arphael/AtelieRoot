@@ -51,6 +51,9 @@ function splitHeadingAtCaret(h, sel){
 /* ====== 62. Las listas seguidas del mismo tipo son una sola lista ====== */
 // Al borrar un punto, un párrafo o una línea que separaba dos listas, estas quedan juntas: se unen en una sola
 // (si no, el Markdown llevaría una línea en blanco entre ellas). Las numeradas solo se unen si una continúa a la otra.
+// b, right after a, would be one list with it: same kind, and a numbered one goes on with the numbers
+const listsJoin = (a, b) => a.tagName === b.tagName && a.hasAttribute('data-task') === b.hasAttribute('data-task') &&
+  (a.tagName === 'UL' || b.hasAttribute('data-cont') || (Number.isFinite(b.start) ? b.start : 1) === olLast(a) + 1);
 function mergeAdjacentLists(){
   const s = getSelection();
   const pt = s.rangeCount && ed.contains(s.anchorNode) ? capSel() : null;
@@ -58,8 +61,7 @@ function mergeAdjacentLists(){
   ed.querySelectorAll('ul,ol').forEach(el => {
     if (!el.isConnected || el.closest('.cb')) return;
     let nx = el.nextElementSibling;
-    while (nx && nx.tagName === el.tagName && el.hasAttribute('data-task') === nx.hasAttribute('data-task') &&
-           (el.tagName === 'UL' || nx.hasAttribute('data-cont') || (Number.isFinite(nx.start) ? nx.start : 1) === olLast(el) + 1)){
+    while (nx && listsJoin(el, nx)){
       while (nx.firstChild) el.appendChild(nx.firstChild);
       nx.remove(); any = true; nx = el.nextElementSibling;
     }

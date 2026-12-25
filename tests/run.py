@@ -15,6 +15,8 @@ from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# src/ loads about 100 files: with Python's queue of 5 connections, Windows refuses some of them ("X is not defined")
+http.server.ThreadingHTTPServer.request_queue_size = 128
 
 
 def serve(directory):

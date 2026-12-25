@@ -87,6 +87,13 @@ function pipeRowsToTables(md){
 
 /* ====== 66. Selección por bloques: no se pierde al desplazarse ====== */
 function extendBlockSel(dir){
+  const now = selOrdered();
+  if (now.some(isItem)){                                                  // inside a list it grows item by item, then by blocks
+    const edge = dir < 0 ? now[0] : now[now.length - 1];
+    const li = isItem(edge) && (dir < 0 ? edge.previousElementSibling : edge.nextElementSibling);
+    if (li){ setBlockSel([...now, li]); li.scrollIntoView({ block: 'nearest' }); return; }
+    B.sel = new Set(topsOf(now));
+  }
   const all = blockEls().filter(b => b.getBoundingClientRect().height > 0);
   const cur = all.filter(b => B.sel.has(b));
   if (!cur.length) return;

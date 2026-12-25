@@ -1,5 +1,5 @@
 /* ---- bloques ---- */
-.ed>[data-bsel]{background:rgba(143,185,154,.15);border-radius:3px;box-shadow:0 0 0 4px rgba(143,185,154,.15)}
+.ed>[data-bsel],.ed li[data-bsel]{background:rgba(143,185,154,.15);border-radius:3px;box-shadow:0 0 0 4px rgba(143,185,154,.15)}
 #bhandle{position:absolute;z-index:18;display:none;width:20px;height:24px;align-items:center;justify-content:center;border-radius:3px;color:var(--ink-faint);font-size:12px;letter-spacing:-2px;cursor:grab;user-select:none}
 #bhandle:hover{background:var(--bg-hi);color:var(--accent)}
 #bhandle.show{display:flex}

@@ -6,6 +6,12 @@
 .tb.on{background:var(--accent-bg);color:var(--accent)}
 .tb.box{border:1px solid var(--line-soft);background:var(--bg-soft)}
 .tb.serif{font-family:var(--serif)}
+#hBtn{min-width:112px}                      /* the longest label fits: moving the cursor does not move the tools */
+/* fixed width: the counter changes with the document and must not move the tools. "[ ]" or "[3/12]" */
+#phBtn{width:54px;padding:0;gap:0;overflow:hidden}
+#phBtn:has(#phCount:not(:empty))>span:first-child{display:none}
+#phCount:not(:empty)::before{content:'['}
+#phCount:not(:empty)::after{content:']'}
 .sep{width:1px;height:17px;background:var(--line);margin:0 4px;flex-shrink:0}
 .grow{flex:1}
 .tb-group{display:flex;align-items:center;gap:2px;margin-left:auto;flex-shrink:0}

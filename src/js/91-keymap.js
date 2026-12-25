@@ -30,7 +30,7 @@ const KM_RESERVED = new Set(['Ctrl+Shift+V', 'Ctrl+W', 'Ctrl+T', 'Ctrl+N', 'Ctrl
   'F1', 'F3', 'F5', 'F6', 'F7', 'F10', 'F11', 'F12', 'Shift+F10', 'PrintScreen']);
 // basic editing: always these keys, not offered
 const KM_FIXED = new Set(['Ctrl+C', 'Ctrl+X', 'Ctrl+V', 'Ctrl+Z', 'Ctrl+Y', 'Ctrl+Shift+Z', 'Ctrl+A', 'Ctrl+B', 'Ctrl+I', 'Ctrl+E', 'Ctrl+S', 'Ctrl+D', 'Ctrl+K',
-  'Ctrl+Shift+X', 'Ctrl+Shift+L', 'Ctrl+Shift+K', 'Shift+Alt+I', 'Alt+ArrowUp', 'Alt+ArrowDown', 'Shift+Alt+ArrowUp', 'Shift+Alt+ArrowDown',
+  'Ctrl+Shift+X', 'Ctrl+Shift+L', 'Ctrl+Shift+K', 'Shift+Alt+I', 'Alt+ArrowUp', 'Alt+ArrowDown', 'Shift+Alt+ArrowUp', 'Shift+Alt+ArrowDown', 'Ctrl+Alt+ArrowUp', 'Ctrl+Alt+ArrowDown',
   'Ctrl+ArrowLeft', 'Ctrl+ArrowRight', 'Ctrl+Shift+ArrowLeft', 'Ctrl+Shift+ArrowRight', 'Ctrl+Home', 'Ctrl+End', 'Ctrl+Backspace', 'Ctrl+Delete', 'Ctrl+Enter', 'Shift+Delete', 'Ctrl+K K']);
 const kmIsWin = /^Win/i.test(navigator.platform || '') || /Windows/.test(navigator.userAgent);
 function kmReserved(c){ return !!c && (KM_RESERVED.has(c) || /(^|\+)Win\+/.test(c) || c.startsWith('Win+') || (/(^|\+)Ctrl\+/.test('+' + c) && /(^|\+)Alt\+/.test('+' + c))); }
@@ -68,13 +68,13 @@ addEventListener('keydown', e => {
   const inEd = document.activeElement === ed || ed.contains(document.activeElement) || document.body.classList.contains('reading');
   if (Chord.on){                                                   // the second key of Ctrl+K
     stop(); Chord.on = false; clearTimeout(Chord.t); restoreChordSel();
-    if (c === 'K' || c === 'Ctrl+K'){ $('#linkBtn').click(); return; }
+    if (c === 'K' || c === 'Ctrl+K'){ if (!B.sel.size) $('#linkBtn').click(); return; }
     const a = kmFind('Ctrl+K ' + c); if (a) a.run();
     return;
   }
-  if (c === 'Ctrl+K' && inEd){ stop(); startChord(); return; }
+  if (c === 'Ctrl+K' && (inEd || B.sel.size)){ stop(); startChord(); return; }
   const a = kmFind(c);
-  if (a){ if (a.ed && !inEd) return; stop(); a.run(); return; }
+  if (a){ if (a.ed && !inEd && !(a.id === 'no-copy' && B.sel.size)) return; stop(); a.run(); return; }
   if (KM_ACTIONS.some(x => kmCanon(x.def) === kmCanon(c))) stop();     // a default key the person moved away: it does nothing now
 }, true);
 

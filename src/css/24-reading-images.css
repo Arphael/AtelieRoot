@@ -51,6 +51,9 @@ body.reading #toast{bottom:82px}             /* above the panel */
 /* text left out of copies (87-no-copy.js) */
 .ed span[data-nocopy]{background:color-mix(in srgb,var(--danger) 9%,transparent);border-bottom:1px dashed color-mix(in srgb,var(--danger) 55%,transparent);border-radius:2px}
 
+.ed .cb[data-nocopy]{border:1px dashed color-mix(in srgb,var(--danger) 55%,transparent)}
+.ed .cb[data-nocopy] .cb-head{background:color-mix(in srgb,var(--danger) 9%,transparent)}
+
 /* images (90-images.js) */
 .ed img{max-width:100%;height:auto;border-radius:4px;vertical-align:middle}
 .ed img[data-img-missing]{min-width:120px;min-height:40px;border:1px dashed var(--line-soft);background:var(--bg-soft)}

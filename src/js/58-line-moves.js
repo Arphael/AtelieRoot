@@ -24,7 +24,56 @@ function moveCaretUnit(dir){
   if (li) return moveListItems(li, dir);
   const b = currentBlock(); if (!b) return;
   if (b.tagName === 'P' && paraInfo(b).lines.length > 1) return moveParaLines(b, dir);
+  if (stepCaretBlocks([b], dir)) return;
   moveWholeBlock(b, dir);
+}
+// Ctrl+Alt+↑/↓: the whole block where the cursor is (list, paragraph, table, code), or every block of the selection
+function moveCaretBlock(dir){
+  const s = getSelection();
+  if (!s.rangeCount || !ed.contains(s.anchorNode)) return;
+  const tops = touchedTops();
+  if (tops.length > 1) return moveTopBlocks(tops, dir, true);
+  const b = tops[0] || currentBlock();
+  if (b) moveWholeBlock(b, dir);
+}
+// Alt+↑/↓ on paragraphs next to a list: the paragraphs stay where they are in the page and the nearest item goes to
+// their other side, so they end between two items. The list is two lists meanwhile (the second one continues the
+// numbers); when the paragraphs leave it, mergeAdjacentLists makes it one again. Returns false if there is no list there.
+function stepThroughList(group, dir){
+  if (!group.length || !group.every(b => b.tagName === 'P' && b.parentNode === ed)) return false;
+  const first = group[0], last = group[group.length - 1];
+  const from = dir < 0 ? first.previousElementSibling : last.nextElementSibling;
+  if (!isListEl(from) || from.hasAttribute('data-hid')) return false;
+  const items = listItems(from), li = dir < 0 ? items[items.length - 1] : items[0], ol = from.tagName === 'OL';
+  if (!li) return false;
+  let to = dir < 0 ? last.nextElementSibling : first.previousElementSibling;
+  const start = from.start, only = items.length === 1;
+  if (!isListEl(to) || !(dir < 0 ? listsJoin(from, to) : listsJoin(to, from))){      // nothing to join on that side: a new part of the same list
+    to = from.cloneNode(false);
+    if (dir < 0) last.after(to); else first.before(to);
+    if (ol && dir < 0 && !only){ setOlStart(to, start + items.length); to.setAttribute('data-cont', ''); }
+  }
+  if (dir < 0){
+    to.prepend(li);
+    if (ol){
+      setOlStart(to, start + items.length - 1);
+      if (only) to.toggleAttribute('data-cont', from.hasAttribute('data-cont'));     // the list is whole again: it starts as it did
+    }
+  } else {
+    to.append(li);
+    if (ol && !only){ setOlStart(from, start + 1); from.setAttribute('data-cont', ''); }
+  }
+  if (only) from.remove();
+  renumberLists(false);
+  return true;
+}
+function stepCaretBlocks(group, dir){
+  const edge = dir < 0 ? group[0].previousElementSibling : group[group.length - 1].nextElementSibling;
+  if (!isListEl(edge)) return false;
+  History.mark();
+  if (!stepThroughList(group, dir)) return false;
+  after(); History.snap(true); ensureCaretVisible();
+  return true;
 }
 function moveWholeBlock(b, dir){
   const s = getSelection();
