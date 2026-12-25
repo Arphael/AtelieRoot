@@ -3,6 +3,8 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    groups:                      # init and analyze fail when only one of them is updated
+      codeql: { patterns: ["github/codeql-action*"] }
 
   - package-ecosystem: cargo
     directory: /src-tauri

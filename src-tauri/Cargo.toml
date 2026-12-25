@@ -6,7 +6,7 @@ authors = ["Alejandro Reyes"]
 license = "MIT"
 repository = "https://github.com/Arphael/AtelieRoot"
 edition = "2021"
-rust-version = "1.77"
+rust-version = "1.97"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
