@@ -48,8 +48,5 @@
     "@tauri-apps/cli": "2.12.6",
     "eslint": "10.15.0",
     "globals": "17.14.0"
-  },
-  "overrides": {
-    "minimatch": "11.0.8"
   }
 }

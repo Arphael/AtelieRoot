@@ -101,18 +101,26 @@ async def main():
 
     print('=== 1. barrita del enlace ===')
     chip = lambda: pg.evaluate("(()=>{ const c=document.getElementById('linkChip'); return { show: c.classList.contains('show'), url: c.querySelector('.lk-url').textContent, r: c.getBoundingClientRect().toJSON() } })()")
-    await fresh(f'<p>Ver {A("https://example.org/docs", "https://example.org/docs")} hoy</p><p>otro párrafo</p>'); x, y = await box(0); await pg.mouse.click(x, y); await pg.wait_for_timeout(200); c = await chip()
+    async def chip_when(show, url=None):
+      """waits (up to 5 s) for the bar to show or hide: a slow machine needs more than a fixed pause"""
+      for _ in range(100):
+        c = await chip()
+        if c['show'] == show and (url is None or c['url'] == url): return c
+        await pg.wait_for_timeout(50)
+      c['why'] = await pg.evaluate("(()=>{ const s=getSelection(); return { focus: document.activeElement === ed, page: document.hasFocus(), collapsed: s.isCollapsed, at: s.anchorNode && s.anchorNode.parentNode && s.anchorNode.parentNode.nodeName, off: s.anchorOffset } })()")
+      return c
+    await fresh(f'<p>Ver {A("https://example.org/docs", "https://example.org/docs")} hoy</p><p>otro párrafo</p>'); x, y = await box(0); await pg.mouse.click(x, y); c = await chip_when(True, 'https://example.org/docs')
     check('con el cursor dentro de un enlace aparece la barrita con su dirección', c['show'] and c['url'] == 'https://example.org/docs', c)
     ar = await pg.evaluate("(()=>{ const r=ed.querySelector('a').getBoundingClientRect(); return r.toJSON() })()"); check('...justo debajo del enlace', abs(c['r']['top'] - ar['bottom']) < 14 and c['r']['left'] >= ar['left'] - 120, [c['r'], ar])
     await pg.evaluate("window.__opened.length=0; document.querySelector('#linkChip [data-lk=open]').click()"); await pg.wait_for_timeout(80); check('«Abrir ↗» abre la dirección', await pg.evaluate("window.__opened") == ['https://example.org/docs'], await pg.evaluate("window.__opened"))
     await pg.evaluate("document.querySelector('#linkChip [data-lk=copy]').click()"); await pg.wait_for_timeout(250); check('«Copiar» copia la dirección', await pg.evaluate("navigator.clipboard.readText()") == 'https://example.org/docs', '')
     check('la barrita no le quita el cursor al documento', await pg.evaluate("document.activeElement === ed"), '')
-    await pg.evaluate("document.querySelector('#linkChip [data-lk=unlink]').click()"); await pg.wait_for_timeout(150); check('«Quitar» deja el texto sin enlace', await pg.evaluate("ed.querySelectorAll('a').length") == 0 and 'https://example.org/docs' in await dom(), await dom()); check('...y la barrita desaparece', not (await chip())['show'], await chip())
-    await fresh(f'<p>Ver {A("https://example.org/docs", "https://example.org/docs")} hoy</p><p>otro párrafo</p>'); x, y = await box(0); await pg.mouse.click(x, y); await pg.wait_for_timeout(150)
-    await pg.evaluate("caretInto(ed.children[1], true)"); await pg.wait_for_timeout(200); check('al llevar el cursor fuera del enlace, se oculta', not (await chip())['show'], await chip())
-    x, y = await box(0); await pg.mouse.click(x, y); await pg.wait_for_timeout(150); await pg.evaluate("ed.blur()"); await pg.wait_for_timeout(200); check('y si el documento pierde el foco', not (await chip())['show'], await chip())
+    await pg.evaluate("document.querySelector('#linkChip [data-lk=unlink]').click()"); await pg.wait_for_timeout(150); check('«Quitar» deja el texto sin enlace', await pg.evaluate("ed.querySelectorAll('a').length") == 0 and 'https://example.org/docs' in await dom(), await dom()); c = await chip_when(False); check('...y la barrita desaparece', not c['show'], c)
+    await fresh(f'<p>Ver {A("https://example.org/docs", "https://example.org/docs")} hoy</p><p>otro párrafo</p>'); x, y = await box(0); await pg.mouse.click(x, y); await chip_when(True)
+    await pg.evaluate("caretInto(ed.children[1], true)"); c = await chip_when(False); check('al llevar el cursor fuera del enlace, se oculta', not c['show'], c)
+    x, y = await box(0); await pg.mouse.click(x, y); await chip_when(True); await pg.evaluate("ed.blur()"); c = await chip_when(False); check('y si el documento pierde el foco', not c['show'], c)
     await fresh('<p>sin enlaces aquí</p>'); await pg.wait_for_timeout(150); check('sin enlace bajo el cursor no hay barrita', not (await chip())['show'], '')
-    await fresh(f'<p>{A("https://x.com", "enlace con texto propio")}</p>'); x, y = await box(0); await pg.mouse.click(x, y); await pg.wait_for_timeout(180); check('también para un enlace con texto propio (muestra su dirección)', (await chip())['show'] and (await chip())['url'] == 'https://x.com', await chip())
+    await fresh(f'<p>{A("https://x.com", "enlace con texto propio")}</p>'); x, y = await box(0); await pg.mouse.click(x, y); c = await chip_when(True, 'https://x.com'); check('también para un enlace con texto propio (muestra su dirección)', c['show'] and c['url'] == 'https://x.com', c)
 
     print('=== 2. el formato termina al pulsar espacio ===')
     d = await typed(['Ver src/app', ' ', 'ZZ']); check('teclear ruta + espacio + texto', d == f'<p>Ver {CODE("src/app")} ZZ</p>', d)

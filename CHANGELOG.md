@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Security
+- Dependencies with known vulnerabilities updated: `cookie` 0.18.4 (desktop app), `cross-spawn` 7.1.2 and `minimatch` 11.0.10 (development only). The fixed `minimatch` version in `overrides` is gone: it kept Dependabot from updating it.
+
+### Tests
+- The link bar test waits for the bar instead of a fixed time (it failed on slow machines).
+
 ## [2.3.0] - 2026-12-25
 
 ### Added
