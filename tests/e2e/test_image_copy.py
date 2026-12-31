@@ -31,7 +31,7 @@ async def main():
     await pg.goto(URL); await pg.wait_for_timeout(600); await pg.evaluate(SEED); await pg.wait_for_selector('#ed img')
     copied = lambda: pg.evaluate("navigator.clipboard.read().then(x => x[0].types.includes('image/png'))")
     async def key():
-      await pg.evaluate(CLEAR); await pg.click('#ed img'); await pg.keyboard.press('Control+c'); await until(copied); return await pg.evaluate(CLIP)
+      await pg.evaluate(CLEAR); await pg.click('#ed img'); await pg.keyboard.press('ControlOrMeta+c'); await until(copied); return await pg.evaluate(CLIP)
     c = await key()
     check('Ctrl+C with the image selected copies the image', [c['w'], c['h'], c['a'], c['z']] == [80, 40, 'r', 'b'], c)
     check('   ...and it stays selected', await pg.evaluate("document.getElementById('imgSel').classList.contains('show')"))
@@ -44,7 +44,7 @@ async def main():
     check('the button of the bar: turned, flipped and at its size', [c['w'], c['h'], c['a'], c['z']] == [20, 40, 'b', 'r'], c)
     check('the document does not change by copying', await pg.evaluate("ed.querySelectorAll('img').length === 1 && ed.querySelector('img').getAttribute('width') === '20'"), await pg.evaluate("ed.innerHTML"))
     await pg.keyboard.press('Escape'); await pg.evaluate("(() => { const r = document.createRange(); r.selectNodeContents(ed.lastElementChild); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); ed.focus(); })()")
-    await pg.keyboard.press('Control+v'); ok = await until(lambda: pg.evaluate("ed.querySelectorAll('img[data-md-src]').length === 2"))
+    await pg.keyboard.press('ControlOrMeta+v'); ok = await until(lambda: pg.evaluate("ed.querySelectorAll('img[data-md-src]').length === 2"))
     im = await pg.evaluate("(async () => { const i = [...ed.querySelectorAll('img')].pop(); await i.decode(); return [i.naturalWidth, i.naturalHeight, i.getAttribute('align')]; })()")
     check('pasted in AtelieRoot: a new image, same look and alignment', ok and im == [20, 40, 'center'], im)
     await pg.evaluate(CLEAR); await pg.evaluate("copyImage(ed.querySelector('img'))"); await until(copied); c = await pg.evaluate(CLIP)
