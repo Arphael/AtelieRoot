@@ -4,7 +4,7 @@
 // view tools and, on phones, the status bar. Each row clicks the real toolbar button, so behavior stays in one place.
 const TOOLS_VIEW = [['#pvBtn', 'pvBtn.aria'], ['#olBtn', 'olBtn.title'], ['#splitBtn', 'splitBtn.title'], ['#focusBtn', 'focusBtn.aria', 'Ctrl+K Z'],
   ['#findBtn', 'findBtn.aria', 'Ctrl+F'], ['#swBtn', 'swBtn.aria', 'Ctrl+P']];
-const TOOLS_DOC = [['#phBtn', 'phBtn.aria'], ['#tidyBtn', 'pal.tidy-document'], ['#copyMd', 'copyMd'], ['#copyRich', 'pal.copy-with-formatting'], ['#exportBtn', 'tools.export']];
+const TOOLS_DOC = [['#hvBtn', 'hvBtn.title'], ['#phBtn', 'phBtn.aria'], ['#tidyBtn', 'pal.tidy-document'], ['#copyMd', 'copyMd'], ['#copyRich', 'pal.copy-with-formatting'], ['#exportBtn', 'tools.export']];
 const toolsEl = $('#tools'), toolsBody = $('#toolsBody');
 function toolsRow(sel, key, k){
   const src = $(sel), b = document.createElement('button');
@@ -45,7 +45,12 @@ function paintTools(){
   const dark = document.documentElement.getAttribute('data-theme') !== 'light';
   toolsBody.appendChild(toolsSeg(T('tools.theme'), [['light', '☀', T('tools.light')], ['dark', '☾', T('tools.dark')]], dark ? 'dark' : 'light', () => $('#themeBtn').click()));
   const foot = $('#toolsFoot'); foot.innerHTML = '';
-  ['#wc', '#cc', '#saved', '#wsState'].forEach(s => { const el = $(s), t = el && el.textContent.trim(); if (t){ const x = document.createElement('span'); x.textContent = t; foot.appendChild(x); } });
+  ['#wc', '#cc', '#saved', '#wsState'].forEach(s => {
+    const el = $(s), t = el && el.textContent.trim(); if (!t) return;
+    const chip = s === '#wsState', x = document.createElement(chip ? 'button' : 'span'); x.textContent = t;
+    if (chip){ x.type = 'button'; x.className = 'ws-chip'; x.dataset.ws = el.dataset.ws; x.title = el.title; x.onclick = () => { closeTools(); wsChipClick(); }; }   // on phones the status bar is hidden: the folder options open here
+    foot.appendChild(x);
+  });
 }
 function openTools(){
   document.querySelectorAll('.menu.show').forEach(hide);

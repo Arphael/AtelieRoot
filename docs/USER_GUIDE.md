@@ -59,6 +59,13 @@ centre or right, rotate 90°, flip and crop (drag over the part to keep, then «
 alignment are written as `<img src="…" width="…" align="…">`; rotate, flip and crop save a new image file.
 `Ctrl+Z` undoes any of them.
 
+**Delete an image**: click it (a frame shows it is selected) and press `Delete` or `Backspace`, or use the bin
+in its bar. `Ctrl+Z` brings it back.
+
+**Copy an image as it looks**: click it and press `Ctrl+C`, or use the copy button in its bar (or right click ->
+"Copy image"). The copy is a PNG already turned, flipped, cropped and with the size it has in the document. Its
+alignment is kept when you paste it in AtelieRoot; other programs may ignore it.
+
 Images that no document uses any more (you deleted them, or older versions after rotate or crop) move to
 `.atelieroot/trash/images/` a few seconds after saving, and are deleted after the trash days (30 unless
 changed). While you are still in that document `Ctrl+Z` keeps them; undoing later brings the file back.
@@ -196,7 +203,22 @@ window for its panel:
 - **Closing with unsaved work**: it is kept and recovered on next start.
 - Full rules: [CONTRACT.md](CONTRACT.md#5-autosave-and-sync-rules).
 
-## 6. Trash and backups
+## 6. History, trash and backups
+
+**History of a document** (clock button in the toolbar, the Tools panel or the palette):
+
+- A version is kept when you start editing and then at most one every 10 minutes; also before a change made by another program and before restoring.
+- Pick a version to see what changed: compared with the current document or with the version before it.
+- **"Restaurar todo"** (Restore all) puts the whole version in the document; `Ctrl+Z` undoes it.
+- **Restore only a part**: click the lines you want (a paragraph, an item of a list, a row of a table, a heading...) and press "Restaurar lo marcado" (Restore ticked). A red line comes back; its new text, in green, is ticked with it and goes away. Ticking only a green line takes it out. A deleted code block or table comes back whole. The rest of the document, with its comments and "do not copy" marks, does not change.
+- **"Copiar"** (Copy) copies the words you selected with the mouse, or the ticked lines, or the whole version.
+- **"Guardar el estado actual"** (Save the current state) keeps the document as it is now in this list, with a name if you want. It does not create another document. "Nombrar" (Name) and "Eliminar" (Delete) work on the selected one.
+- Limits per document: 20 versions, 30 days, 1 MB. Up to 10 versions can have a name; those do not expire.
+- It follows the document when you rename or move it in AtelieRoot (not when another program does).
+- An old version may miss an image that was removed more than 30 days ago, or before the document moved to another folder.
+
+**Trash and backups**
+
 
 - Deleting moves items to `.atelieroot/trash/` inside your folder. **"Papelera"** (Trash) restores them; it empties itself after 30 days.
 - **"Exportar respaldo"** (Export backup) downloads everything as one file.
@@ -216,7 +238,8 @@ My notes/
 |-- Intro.md
 |-- Projects/Plan.md
 `-- .atelieroot/            <- order, open folders, folds, comments, «do not copy» marks, placeholder values, trash
-    `-- assets/            <- images of the documents (same folders as the documents)
+    |-- assets/            <- images of the documents (same folders as the documents)
+    `-- history/           <- small history of each document (git ignores it)
 ```
 
 Non-Markdown files in the folder are ignored and never touched. See [FAQ](FAQ.md) for common problems.

@@ -4,5 +4,8 @@
 #pvText{flex:1;overflow:auto;margin:0;padding:14px;font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--ink-dim);white-space:pre;tab-size:2}
 
 #status{height:29px;flex-shrink:0;padding:0 14px;border-top:1px solid var(--line);background:var(--bg-side);display:flex;align-items:center;gap:14px;font-size:11px;color:var(--ink-faint)}
-#saved{margin-left:auto;display:flex;align-items:center;gap:5px;color:var(--accent)}
+#status>*{flex-shrink:0;white-space:nowrap}
+#path{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#status .ws-chip{max-width:40%}
+#saved{display:flex;align-items:center;gap:5px;color:var(--accent)}
 

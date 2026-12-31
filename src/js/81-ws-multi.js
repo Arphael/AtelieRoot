@@ -41,6 +41,8 @@ class MultiBackend {
       out.push({ p: x.label, t: 'd', s: 0, m: 0 });
       for (const e of await x.be.list(hidden)){
         if (e.p === '.atelieroot' || e.p.startsWith('.atelieroot/')){
+          // images and history belong to one folder: with its label, as the documents that use them write the path
+          if (/^\.atelieroot\/(assets|history|trash\/images)\//.test(e.p)){ out.push(Object.assign({}, e, { p: x.label + '/' + e.p })); continue; }
           const m = e.p.match(/^\.atelieroot\/trash\/([^/]+)/);
           if (m){ if (!this.trashPart.has(m[1])) this.trashPart.set(m[1], i); out.push(e); }
           else if (i === 0) out.push(e);

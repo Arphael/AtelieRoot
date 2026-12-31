@@ -5,5 +5,4 @@
 .ws-chip[data-ws="ok"]{color:var(--accent)}
 .ws-chip[data-ws="error"],.ws-chip[data-ws="denied"],.ws-chip[data-ws="offline"]{color:var(--danger)}
 .ws-chip[data-ws="off"]{color:var(--warn,#c9a227)}
-#wsNote{margin:0 0 6px -6px;display:block}
 body.ws-on #backupNote,body.ws-on #backupBtn{display:none}

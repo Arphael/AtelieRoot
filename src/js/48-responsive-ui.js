@@ -3,7 +3,7 @@
 // orden en que se esconden: primero lo menos usado
 const OVF_ORDER = ['#unlinkBtn','#imgBtn','[data-block="hr"]','[data-fmt="clear"]','[data-fmt="strike"]','#focusBtn','#swBtn','#splitBtn',
   '#outBtn','#inBtn','[data-cmd="redo"]','[data-block="quote"]','[data-block="table"]','#findBtn','[data-block="pre"]','#linkBtn',
-  '[data-block="task"]','[data-fmt="code"]','[data-block="ol"]','[data-block="ul"]','[data-fmt="italic"]','[data-fmt="bold"]','[data-cmd="undo"]','#hBtn','#olBtn'];
+  '#hvBtn','[data-block="task"]','[data-fmt="code"]','[data-block="ol"]','[data-block="ul"]','[data-fmt="italic"]','[data-fmt="bold"]','[data-cmd="undo"]','#hBtn','#olBtn'];
 // then the right-hand tools, one by one, to the Tools panel; #copyMd and #copyRich are not here: they never leave the bar
 const OVF_GROUP = ['#langBtn','#themeBtn','#phBtn','#pvBtn','#tidyBtn','#exportBtn'];
 const bar = $('#bar'), moreBtn = $('#moreBtn'), moreMenu = $('#moreMenu');
@@ -23,7 +23,7 @@ function fixSeps(){
 // tools of the right-hand group (live Markdown ... language) and view tools that do not fit are in the tools panel
 // (84-tools-panel.js), so «More» keeps only formatting and insert tools
 const toolGroup = bar.querySelector('.tb-group'), toolsBtn = $('#toolsBtn');
-const VIEW_TOOLS = ['#findBtn', '#swBtn', '#splitBtn', '#olBtn', '#focusBtn'];
+const VIEW_TOOLS = ['#findBtn', '#swBtn', '#splitBtn', '#olBtn', '#focusBtn', '#hvBtn'];
 const overflowing = () => bar.scrollWidth > bar.clientWidth + 1;
 const inPanel = el => toolGroup.contains(el) || VIEW_TOOLS.some(s => el.matches(s));
 function fitBar(){

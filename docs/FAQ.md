@@ -18,7 +18,8 @@ Press **EN/ES** in the toolbar, or search "Language" in the command palette (`Ct
 is remembered. A link can force a language for one visit: add `?lang=en` or `?lang=es` to the address.
 
 **Are images stored as files?**
-Not yet: pasted images are embedded in the `.md` as `data:` URLs. Images as separate files are on the roadmap.
+Yes. With a folder open, each image is a file in `.atelieroot/assets/`. In temporary mode there is no folder, so
+they stay in the browser.
 
 **Does it work with OneDrive, Dropbox or iCloud folders?**
 It should (changes are detected by date and size), but it has not been measured yet. Keep backups.
@@ -102,6 +103,10 @@ Browsers grant folder access per session. The desktop app does not ask.
 ## Data safety
 
 **I deleted something by mistake.** Open **Papelera** (Trash) and restore it (30 days).
+
+**I want the text I had before.** Use the history of the document (clock button). It keeps up to 20 versions
+for 30 days as small files in `.atelieroot/history/`, not in the browser's memory: they are read only while
+the history window is open. Without a folder open they are kept in this browser.
 
 **A copy named `... (versión del disco hh:mm)` appeared.** The file changed outside while you had
 unsaved edits. Both versions are kept; compare and delete the one you do not need.

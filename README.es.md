@@ -24,7 +24,7 @@ Un editor Markdown **local-first**: **cada documento es un archivo `.md` en una 
 | **Archivos normales**           | Cada documento es un `.md` que puedes abrir con cualquier editor o versionar con git                                                          |
 | **Guardado automático**         | Los cambios se escriben solos; lo no guardado sobrevive a un cierre inesperado                                                                |
 | **Seguro con cambios externos** | Lo que cambies desde otros programas se recarga; si hay conflicto se conservan las dos versiones                                              |
-| **Organiza**                    | Carpetas, arrastrar y soltar, enlaces `[[nombre]]` entre documentos, esquema, vista dividida, papelera                                        |
+| **Organiza**                    | Carpetas, arrastrar y soltar, enlaces `[[nombre]]` entre documentos, esquema, vista dividida, historial, papelera                                   |
 | **Escribe más rápido**          | Paleta de comandos, atajos de VS Code (edición múltiple con `Ctrl+D`, mover y duplicar líneas), atajos que puedes cambiar, búsqueda en todos los documentos, modo enfoque, plegar secciones, marcadores `[EN_MAYÚSCULAS]` |
 | **Lee y mira**                  | Modo lectura con guía por palabra que marca el ritmo y párrafo a párrafo; las imágenes pegadas o arrastradas se guardan junto al documento |
 | **Varias carpetas**             | Abre varias carpetas a la vez en la misma barra lateral; cada una guarda su propio estado |
@@ -58,6 +58,7 @@ Mis notas/
 |   `-- Plan.md
 `-- .atelieroot/         <- lo que Markdown no puede guardar (oculto, se puede versionar)
     |-- state.json    <- orden, carpetas abiertas, anchos de columna, pliegues, valores de marcadores
+    |-- history/      <- un historial pequeño de cada documento (20 versiones, 30 días)
     `-- trash/        <- lo que eliminas (se puede restaurar durante 30 días)
 ```
 
@@ -91,7 +92,6 @@ Compilar el ejecutable: [docs/BUILDING.md](docs/BUILDING.md). Empieza por [docs/
 - En modo solo navegador los cambios externos se detectan cada 3 s.
 - Aún no verificado en macOS, Firefox ni Safari.
 - El archivo HTML abre carpetas en Chrome y Edge; en Brave solo tras activar `brave://flags/#file-system-access-api`; nunca en el navegador integrado de VS Code (ahí usa la app de escritorio).
-- Las imágenes pegadas se guardan dentro del `.md` como `data:`.
 - Los primeros ejecutables no están firmados (Windows SmartScreen avisa una vez).
 
 ## Comunidad

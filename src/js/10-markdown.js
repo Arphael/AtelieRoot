@@ -66,6 +66,14 @@ function tableMd(tbl){
   const sep = '| ' + Array.from({length:cols}, (_,i) => sepCell(i)).join(' | ') + ' |';
   return [line(head), sep, ...body.map(line)].join('\n');
 }
+// at most one blank line in a row, except inside code blocks: there they are part of the content
+function squeezeBlank(md){
+  let code = false, blank = false;
+  return md.split('\n').filter(l => {
+    if (/^\s*```/.test(l)) code = !code;
+    const skip = !code && l === '' && blank; blank = l === ''; return !skip;
+  }).join('\n');
+}
 function mdFromDom(root){
   const out = [];
   [...root.children].forEach(el => {
@@ -91,7 +99,7 @@ function mdFromDom(root){
       if (s) out.push(s);
     }
   });
-  return out.join('\n\n').replace(/\n{3,}/g,'\n\n').trim();
+  return squeezeBlank(out.join('\n\n')).trim();
 }
 
 /* ====== 2. Markdown -> DOM ====== */
@@ -271,6 +279,6 @@ function tidyMd(md){
     s = s.replace(/([^\s])[ \t]{2,}([^\s])/g, '$1 $2');
     return s;
   });
-  return lines.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  return squeezeBlank(lines.join('\n')).trim();
 }
 

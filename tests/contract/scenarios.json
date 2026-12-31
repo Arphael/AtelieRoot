@@ -99,6 +99,12 @@
     { "name": "delete inside .atelieroot/ (emptying the trash)", "steps": [
       { "op": "delete", "path": ".atelieroot/trash/t1", "recursive": true, "expect": "ok" },
       { "op": "list", "hidden": true, "expect": { "entries": ["d:.atelieroot", "d:.atelieroot/trash", "d:Carpeta", "f:.atelieroot/state.json", "f:Carpeta/b.md", "f:a.md"] } } ] },
+    { "name": "history of a document: written, read, deleted; only .atelieroot/ takes a .json", "steps": [
+      { "op": "write", "path": ".atelieroot/history/Carpeta/b.md.json", "text": "{\"v\":1,\"items\":[]}", "expect": "ok" },
+      { "op": "read", "path": ".atelieroot/history/Carpeta/b.md.json", "expect": { "text": "{\"v\":1,\"items\":[]}" } },
+      { "op": "write", "path": "Carpeta/b.md.json", "text": "{}", "expect": "denied" },
+      { "op": "delete", "path": ".atelieroot/history/Carpeta/b.md.json", "expect": "ok" },
+      { "op": "read", "path": ".atelieroot/history/Carpeta/b.md.json", "expect": "missing" } ] },
     { "name": "read many: every path gets its own result, with the rules of read", "steps": [
       { "op": "read_many", "paths": ["a.md", "Carpeta/b.md", ".atelieroot/state.json", "notas.txt", "nada.txt", "no-existe.md", "../fuera.md", "nota:alt.md", ".git/x.md"],
         "expect": { "files": [{ "text": "# A\n" }, { "text": "B" }, { "text": "{}" }, { "error": "denied" }, { "error": "denied" }, { "error": "missing" }, { "error": "denied" }, { "error": "denied" }, { "error": "denied" }] } } ] },

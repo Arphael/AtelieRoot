@@ -13,6 +13,7 @@ Sprints from cleanup to a public, multi-platform release. Each sprint ends with
 | S5     | Quality and browser coverage                    | Heavy  | Done        |
 | S7     | VS Code shortcuts, comments, rename (v2.0.0)    | Heavy  | Done        |
 | S8     | Reading mode, images, several folders (v2.1.0)  | Heavy  | Done        |
+| S13    | Delete images, history (v2.4.0)                 | Medium | Done        |
 | S6     | New features                                    | Medium | Backlog     |
 
 ## S0 - Cleanup and documentation (done)
@@ -140,6 +141,14 @@ builds need code signing to open without warnings, and an update checker would b
 - [x] The green selection works on single list items.
 - [x] `Alt+Up/Down` one step at a time, also a paragraph through a list; `Ctrl+Alt+Up/Down` the whole block.
 - [x] The copy buttons always stay in the toolbar.
+
+## S13 - Delete images, one folder indicator, history (done, v2.4.0)
+
+- [x] A click selects an image; `Delete`, `Backspace` or the bin of its bar delete it.
+- [x] One folder indicator, next to "Saved"; on phones, a button in the Tools panel.
+- [x] Small history per document in `.atelieroot/history/`: compare, restore all or only some lines, name, save by hand, delete.
+- [x] Images are copied as they look (size, rotate, flip, crop).
+- [x] Fix: with several folders open, images in use in the first folder went to the trash.
 
 ## S6 - New features (backlog, by priority)
 

@@ -5,11 +5,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-31
+
+### Added
+- **History of each document** (clock button, Tools panel, palette). A version is kept when you start editing and then at most one every 10 minutes, also before a change made by another program. See what changed against the current document or the version before, restore all of it or only the lines you tick (`Ctrl+Z` undoes it), copy, name, save one by hand or delete. Up to 20 versions, 30 days and 1 MB per document, as files in `.atelieroot/history/` (git ignores them): they are read only while the window is open, so they do not use the browser's memory.
+- **Delete an image**: a click selects it, with a frame around it; `Delete`, `Backspace` or the new bin in its bar delete it. `Ctrl+Z` brings it back.
+- **Copy an image as it looks**: `Ctrl+C` with the image selected, the new button in its bar or right click copy it turned, flipped, cropped and with the size it has in the document (it was copied at its original size). Pasted in AtelieRoot it also keeps its alignment.
+
+### Fixed
+- **With several folders open, images in use in the first folder were moved to the trash** and stopped showing. They stay now; those still in the trash come back when their document opens.
+- Two or more blank lines in a row inside a code block were reduced to one when the document was opened or saved. They are kept now.
+
 ### Security
-- Dependencies with known vulnerabilities updated: `cookie` 0.18.4 (desktop app), `cross-spawn` 7.1.2 and `minimatch` 11.0.10 (development only). The fixed `minimatch` version in `overrides` is gone: it kept Dependabot from updating it.
+- Dependencies with known vulnerabilities updated: `cookie` 0.18.4 (desktop app), `cross-spawn` 7.1.2 and `minimatch` 11.0.31 (development only). The fixed `minimatch` version in `overrides` is gone: it kept Dependabot from updating it.
 
 ### Changed
-- Dependencies: Tauri 2.13.1, tauri-build 2.8.1, dialog plugin 2.9.0, serde 1.0.230, serde_json 1.0.157, Tauri CLI 2.13.1, ESLint 10.17.0, globals 17.15.1; CI: setup-node 7.2.0, CodeQL action 4.39.7, action-gh-release 3.1.0.
+- One folder indicator only, on the right next to "Saved"; the one below the trash is gone. On phones it is a button in the Tools panel.
+- Dependencies: Tauri 2.13.1, tauri-build 2.8.1, dialog plugin 2.9.0, serde 1.0.230, serde_json 1.0.157, Tauri CLI 2.13.1, ESLint 10.17.0, globals 17.15.1; CI: setup-node 7.2.0, CodeQL action 4.39.7, action-gh-release 3.1.1, upload-pages-artifact 5.0.1.
 
 ### Tests
 - The link bar test waits for the bar instead of a fixed time (it failed on slow machines).

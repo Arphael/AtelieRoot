@@ -160,7 +160,7 @@ async function imgSave(file){
   Img.cache.set(full, v);
   return { rel, url: v.url };
 }
-async function insertImages(files, range){
+async function insertImages(files, range, align){
   const list = [...files].filter(f => /^image\//.test(f.type)); if (!list.length) return false;
   if (Rd.on) return true;
   const saved = [];
@@ -169,7 +169,7 @@ async function insertImages(files, range){
   ed.focus({ preventScroll: true });
   if (range){ const s = getSelection(); s.removeAllRanges(); s.addRange(range); }
   History.mark();
-  document.execCommand('insertHTML', false, saved.map(r => '<img alt="" data-md-src="' + esc(r.rel) + '" src="' + r.url + '">').join(''));
+  document.execCommand('insertHTML', false, saved.map(r => '<img alt="" data-md-src="' + esc(r.rel) + '" src="' + r.url + '"' + (align ? ' align="' + align + '"' : '') + '>').join(''));
   after(); History.snap(true);
   toast(T(saved.length === 1 ? 'msg.img-added' : 'msg.img-added-n', { n: saved.length }));
   return true;
@@ -181,7 +181,9 @@ async function insertImages(files, range){
   if (![...cd.files].some(f => /^image\//.test(f.type))) return;
   e.preventDefault(); e.stopImmediatePropagation();
   const s = getSelection(), r = s.rangeCount ? s.getRangeAt(0).cloneRange() : null;
-  insertImages(cd.files, r);
+  // an image copied in AtelieRoot says how it was aligned (copyImage); the HTML is read in an inert document
+  const im = new DOMParser().parseFromString(cd.getData('text/html') || '', 'text/html').querySelector('img'), al = im && im.getAttribute('align');
+  insertImages(cd.files, r, al === 'center' || al === 'right' ? al : '');
 }, true));
 [ed1, ed2].forEach(h => h.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.items || []].some(i => i.kind === 'file')) e.preventDefault(); }));
 [ed1, ed2].forEach(h => h.addEventListener('drop', e => {
@@ -220,11 +222,22 @@ async function imgBlobOf(src, docId){
   if (full){ const v = Img.cache.get(full) || await imgLoad(full).catch(() => null); if (v) return v.blob; }
   return null;
 }
-// right click on an image: copy the image itself (a chat receives it as an attachment)
+// the image as it looks in the document: rotate, flip and crop are already in its file, the size (width) is applied here
+async function imgAsShown(blob, im){
+  const w = Math.round(+im.getAttribute('width') || 0); if (!w) return imgPng(blob);
+  const bmp = await createImageBitmap(blob); if (w === bmp.width) return imgPng(blob);
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = Math.max(1, Math.round(bmp.height * w / bmp.width));
+  x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+// copy the image itself (a chat receives it as an attachment), with what was changed in it; the alignment is not part
+// of an image, so it goes in the HTML next to it (AtelieRoot and word processors read it)
 async function copyImage(im){
   try {
     const blob = (im.getAttribute('data-md-src') && await imgBlobOf(im.getAttribute('data-md-src'), state.current)) || await (await fetch(im.src)).blob();
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': await imgPng(blob) })]);
+    const png = await imgAsShown(blob, im), al = im.getAttribute('align'), item = { 'image/png': png };
+    if (al === 'center' || al === 'right') item['text/html'] = new Blob(['<img src="' + await imgDataUrl(png) + '" align="' + al + '">'], { type: 'text/html' });
+    await navigator.clipboard.write([new ClipboardItem(item)]);
     toast(T('msg.img-copied'));
   } catch(e){ toast(T('msg.copy-failed')); }
 }

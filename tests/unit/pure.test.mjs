@@ -47,6 +47,9 @@ test('tidyMd: code blocks and tables are left alone', () => {
   const code = '```\n*  keep   this\n##no\n```';
   assert.equal(tidyMd(code), code);
   assert.equal(tidyMd('| a  |  b |'), '| a  |  b |');
+  const gaps = '```py\na = 1\n\n\n\ndef f():\n    pass\n```';                 // blank lines in a row are part of the code
+  assert.equal(tidyMd(gaps), gaps);
+  assert.equal(tidyMd('a\n\n\n' + gaps + '\n\n\n\nb'), 'a\n\n' + gaps + '\n\nb');
 });
 
 test('wsSafeName: valid on Windows, macOS and Linux', () => {

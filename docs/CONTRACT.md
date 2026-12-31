@@ -98,7 +98,8 @@ Errors are JSON `{ error: "<message>" }`.
 | `**/*.md`, `**/*.markdown`                                            | One document. File name = document name.                                                                               |
 | visible folders                                                       | AtelieRoot folders (empty ones too).                                                                                  |
 | `.atelieroot/state.json`                                             | What Markdown cannot store (below).                                                                                    |
-| `.atelieroot/.gitignore`                                             | `trash/`                                                                                                               |
+| `.atelieroot/.gitignore`                                             | `trash/`, and `history/` since the first version is kept (other lines stay)                                            |
+| `.atelieroot/history/<path of the .md>.json`                         | v2.4: history of that document (below). Optional: without it, or if it is broken, the document has no history.          |
 | `.atelieroot/trash/<entry>/...`                                      | Deleted items with their original structure. Auto-emptied after 30 days.                                               |
 | `.atelierroot/` (v1)                                                  | Renamed to `.atelieroot/` when the folder is opened (only if `.atelieroot/` does not exist yet).                      |
 | anything else (`.txt`, images, `.git/`, dot folders, `node_modules/`) | Ignored and never touched, unless inside a folder you delete (it goes to the trash with it and comes back on restore). |
@@ -126,6 +127,19 @@ Errors are JSON `{ error: "<message>" }`.
   "current": "Intro.md"
 }
 ```
+
+`.atelieroot/history/<path>.md.json` (v2.4), oldest first:
+
+```json
+{ "v": 1, "items": [{ "at": 1730000000000, "md": "# Text\n", "why": "edit", "name": "Draft", "ex": { "folds": [1] } }] }
+```
+
+- `why`: `edit`, `outside`, `restore` or `manual`. `name` and `ex` (same shape as `extras` in `state.json`) are optional.
+- At most 20 versions, 30 days and 1 MB per document; versions with a name (10 at most) do not expire.
+- The file moves with its document. A failure with the history never stops saving the document.
+- With several folders open, each folder keeps the history of its own documents.
+
+`state.json`:
 
 - Keys are relative paths. Entries missing from `order` go last, alphabetically.
 - Missing or corrupt `state.json` is not an error: alphabetical order, then regenerated.

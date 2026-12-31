@@ -20,7 +20,7 @@ A **local-first** Markdown editor: **every document is a `.md` file in a folder 
 | **Plain files**             | Every document is a `.md` you can open with any editor or version with git                             |
 | **Autosave**                | Changes are written automatically; unsaved work survives a crash or closed window                      |
 | **Safe with outside edits** | Changes made in other programs are reloaded; on a conflict both versions are kept                      |
-| **Organize**                | Folders, drag and drop, `[[name]]` links between documents, outline, split view, trash                 |
+| **Organize**                | Folders, drag and drop, `[[name]]` links between documents, outline, split view, history, trash              |
 | **Write faster**            | Command palette, VS Code shortcuts (multi-edit with `Ctrl+D`, move/duplicate lines), shortcuts you can change, search in all documents, focus mode, section folding, `[UPPERCASE]` placeholders |
 | **Read and see**            | Reading mode with a word guide that sets the pace, paragraph focus; images pasted or dropped are saved next to the document |
 | **Several folders**         | Open several folders at once in one sidebar; each keeps its own state |
@@ -58,6 +58,7 @@ My notes/
 |   `-- Plan.md
 `-- .atelieroot/         <- what Markdown cannot store (hidden, can be versioned)
     |-- state.json    <- order, open folders, column widths, folds, placeholder values
+    |-- history/      <- a small history of each document (20 versions, 30 days)
     `-- trash/        <- what you delete (restorable for 30 days)
 ```
 
@@ -91,7 +92,6 @@ Building the executable: [docs/BUILDING.md](docs/BUILDING.md). Start reading at 
 - Browser-only mode detects outside changes by polling every 3 s.
 - Not yet verified on macOS, Firefox or Safari.
 - The HTML file opens folders in Chrome and Edge; in Brave only after enabling `brave://flags/#file-system-access-api`; never in VS Code's integrated browser (use the desktop app there).
-- Pasted images are stored inside the `.md` as `data:` URLs.
 - Early executables are not code-signed (Windows SmartScreen warns once).
 
 ## Community

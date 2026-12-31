@@ -68,6 +68,15 @@ Browser tests load the page with `?test=1` (no welcome screen).
 
 Do not change the on-disk format or conflict logic (`wsFlushDocs`, `wsRefreshOnce`) without discussion: mistakes there lose people's data.
 
+## Manual checks
+
+What the automated tests cannot cover. Before a release, on Windows:
+
+- **Folder picker of the system** (Chrome or Edge): open a folder, grant the permission, edit, check the `.md` on the disk. Close the browser, open it again: the folder is offered again.
+- **System shortcuts**: `Ctrl+Shift+V` pastes plain text; `Alt+Tab`, `Win+...` and the browser's own shortcuts do nothing in the document.
+- **`AtelieRoot.exe`**: open a folder with its picker, edit, change the file from another program, close and open again. "Show in Explorer" and "Open with its program" work.
+- **Real clipboard**: paste a screenshot; paste "Copy Markdown" and "Copy image" into another program.
+
 ## Style
 
 - New docs and code comments in English; existing Spanish comments stay until touched.

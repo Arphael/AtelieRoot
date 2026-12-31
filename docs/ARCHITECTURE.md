@@ -156,10 +156,11 @@ by `src/index.html`:
 | `89-multi-ui.js`               | Several folders: tree rules (open folders stay on top, folders stay in their folder) |
 | `90-images.js`                 | Images: `.atelieroot/assets/<document folders>/`, `data-md-src` + blob URL in the editor, copies give images their full path on the disk (`imgAbsText`), v2.1 `assets/` migration, unused images to `.atelieroot/trash/images/` after a save (`imgSweep`) |
 | `91-keymap.js`                 | One dispatcher for the app's commands; shortcuts the person changes (`Ui.data.keys`), reserved system keys |
-| `92-image-tools.js`            | Image bar: size and alignment (`<img width align>` in the Markdown), rotate / flip / crop (a new file) |
+| `92-image-tools.js`            | Image selection, copy as it looks (`imgAsShown` in 90), delete and bar: size and alignment (`<img width align>` in the Markdown), rotate / flip / crop (a new file) |
+| `93-doc-history.js`            | History per document (`.atelieroot/history/`, `hist:<id>` in temporary mode): versions kept around `wsPersist` / `wsAdoptDisk` / `IDB.putDoc`, limits, follows renames, line diff, restore of all or of ticked lines (`hvParts` / `hvBuild` / `hvMerge`), window |
 | `99-boot.js`                   | Boot                                                                   |
 
-CSS lives in `src/css/01-base.css` ... `24-reading-images.css`, same ordering rule.
+CSS lives in `src/css/01-base.css` ... `25-doc-history.css`, same ordering rule.
 
 **Images** (v2.2): files in `.atelieroot/assets/` mirroring the document's folders; the Markdown keeps a relative path from the document (`../.atelieroot/assets/notas/x.png`). A `wsLoad` wrapper moves v2.1 `assets/` images there first (the backends allow only that move and removing an empty `assets/`). In the
 editor the `<img>` keeps it in `data-md-src` and shows a `blob:` URL (`mdFromDom` writes `data-md-src`;

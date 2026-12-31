@@ -134,6 +134,20 @@ async def main():
     md = await pg.evaluate("__disk.read('wsA/a.md')")
     check('   ...and a.md links it with a relative path', imgs and f'![]({imgs[0]})' in md, md)
 
+    print('=== the sweep of unused images, with several folders ===')
+    await pg.evaluate("async () => { await __disk.write('wsA/.atelieroot/assets/nadie.png', 'x'); await __disk.write('wsB/.atelieroot/assets/nadie.png', 'x'); Workspace.q = Workspace.q.then(imgSweep); await Workspace.q; }")
+    fa, fb = await pg.evaluate("__disk.files('wsA')"), await pg.evaluate("__disk.files('wsB')")
+    check('an image in use in the first folder stays', imgs and imgs[0] in fa, fa)
+    check('   ...an unused one goes to the image trash of its own folder', all('.atelieroot/assets/nadie.png' not in f and any(x.startswith('.atelieroot/trash/images/nadie~') for x in f) for f in (fa, fb)), [fa, fb])
+
+    print('=== history, with several folders ===')
+    await pg.evaluate("async id => { openDoc(id); ed.lastElementChild.textContent = 'tres'; Dirty.add(id); stash(); await wsSaveNow(); await HV.q; }", bid)
+    hb = json.loads(await pg.evaluate("__disk.read('wsB/.atelieroot/history/b.md.json')") or '{}')
+    check('the history of b.md is in its own folder', any('dos editado' in i['md'] for i in hb.get('items', [])) and not any('history/b.md' in f for f in await pg.evaluate("__disk.files('wsA')")), hb)
+    check('   ...and git ignores it there', 'history/' in (await pg.evaluate("__disk.read('wsB/.atelieroot/.gitignore')") or ''))
+    # an image an older version took to the trash by mistake comes back when its document opens
+    await pg.evaluate("async ([a, b]) => { await Workspace.be.move(a, b); }", ['wsA/' + imgs[0], 'wsA/.atelieroot/trash/images/' + imgs[0].split('/')[-1].replace('.png', '~1798748879420.png')])
+
     print('=== remembered, and removing one ===')
     await pg.reload(); await pg.wait_for_timeout(400)
     await until(lambda: pg.evaluate("Workspace.active && !!(Workspace.be && Workspace.be.multi)"))

@@ -1,6 +1,6 @@
 "use strict";
 /* ====== 92. Herramientas de imagen ====== */
-// Clicking an image shows a small bar: size (25/50/75/100 %, or drag the corner), alignment, rotate 90°, flip and
+// Clicking an image selects it (a frame around it; Delete or Backspace deletes it, Ctrl+C copies it as it looks) and shows a small bar: size (25/50/75/100 %, or drag the corner), alignment, rotate 90°, flip and
 // crop. Size and alignment go in the Markdown as <img src width align> (GitHub and VS Code show them too); rotate,
 // flip and crop write a new image file (the old one stays, so Ctrl+Z brings it back), so the change is the same
 // everywhere the image is seen.
@@ -21,15 +21,19 @@ imBar.innerHTML =
   '<button class="tb" data-im="flip-h">' + imIcon('<line x1="12" y1="3" x2="12" y2="21"/><polygon points="9 7 4 12 9 17"/><polygon points="15 7 20 12 15 17"/>') + '</button>' +
   '<button class="tb" data-im="flip-v">' + imIcon('<line x1="3" y1="12" x2="21" y2="12"/><polygon points="7 9 12 4 17 9"/><polygon points="7 15 12 20 17 15"/>') + '</button>' +
   '<button class="tb" data-im="crop">' + imIcon('<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>') + '</button>' +
+  '<span class="rd-sep"></span>' +
+  '<button class="tb" data-im="copy">' + imIcon('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>') + '</button>' +
+  '<button class="tb" data-im="del">' + imIcon('<polyline points="3 6 21 6"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>') + '</button>' +
   '</span><span class="im-crop">' +
   '<span class="im-hint"></span><button class="btn primary" data-im="crop-ok"></button><button class="btn" data-im="crop-no"></button>' +
   '</span>';
 document.body.appendChild(imBar);
+const imSel = document.createElement('div'); imSel.id = 'imgSel'; document.body.appendChild(imSel);      // a layer: nothing is written in the document
 const imGrip = document.createElement('div'); imGrip.id = 'imgGrip'; document.body.appendChild(imGrip);
 const imCropLayer = document.createElement('div'); imCropLayer.id = 'imgCrop'; imCropLayer.innerHTML = '<i></i>'; document.body.appendChild(imCropLayer);
 
 function imLabels(){
-  const t = { w25: 'img.w', w50: 'img.w', w75: 'img.w', w100: 'img.w-full', left: 'img.left', center: 'img.center', right: 'img.right', 'rot-l': 'img.rot-l', 'rot-r': 'img.rot-r', 'flip-h': 'img.flip-h', 'flip-v': 'img.flip-v', crop: 'img.crop' };
+  const t = { w25: 'img.w', w50: 'img.w', w75: 'img.w', w100: 'img.w-full', left: 'img.left', center: 'img.center', right: 'img.right', 'rot-l': 'img.rot-l', 'rot-r': 'img.rot-r', 'flip-h': 'img.flip-h', 'flip-v': 'img.flip-v', crop: 'img.crop', copy: 'img.copy-tip', del: 'img.delete' };
   imBar.querySelectorAll('[data-im]').forEach(b => { const k = b.dataset.im; if (t[k]){ const s = T(t[k], { n: k.slice(1) }); b.title = s; b.setAttribute('aria-label', s); } });
   imBar.querySelector('[data-im="crop-ok"]').textContent = T('img.crop-ok');
   imBar.querySelector('[data-im="crop-no"]').textContent = T('btn.cancel');
@@ -44,13 +48,15 @@ function imPlace(){
   const top = r.top - imBar.offsetHeight - 8 > 8 ? r.top - imBar.offsetHeight - 8 : Math.min(innerHeight - imBar.offsetHeight - 8, r.bottom + 8);
   imBar.style.left = Math.max(8, Math.min(innerWidth - imBar.offsetWidth - 8, r.left)) + 'px';
   imBar.style.top = Math.max(8, top) + 'px';
+  imSel.classList.toggle('show', !IM.crop);
+  Object.assign(imSel.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
   imGrip.classList.toggle('show', !IM.crop);
   imGrip.style.left = (r.right - 6) + 'px'; imGrip.style.top = (r.bottom - 6) + 'px';
   if (IM.crop){ Object.assign(imCropLayer.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); }
   ['left', 'center', 'right'].forEach(k => imBar.querySelector('[data-im="' + k + '"]').classList.toggle('on', (im.getAttribute('align') || 'left') === k));
 }
 function imShow(im){ IM.im = im; imCropEnd(); imLabels(); imPlace(); }
-function imHide(){ IM.im = null; imCropEnd(); imBar.classList.remove('show'); imGrip.classList.remove('show'); }
+function imHide(){ IM.im = null; imCropEnd(); imBar.classList.remove('show'); imGrip.classList.remove('show'); imSel.classList.remove('show'); }
 const imHost = im => im && (ed1.contains(im) ? ed1 : ed2.contains(im) ? ed2 : null);
 
 // size and alignment: attributes of the <img> (the Markdown writes them as HTML)
@@ -62,6 +68,18 @@ function imWidth(pct){
   imAttr(im => { if (pct >= 100) im.removeAttribute('width'); else im.setAttribute('width', String(Math.max(1, Math.round((im.naturalWidth || im.width) * pct / 100)))); });
 }
 function imAlign(a){ imAttr(im => { if (a === 'left') im.removeAttribute('align'); else im.setAttribute('align', a); }); }
+
+// delete: only the <img> (and a link left empty). The file goes to the image trash with the sweep (90-images.js), so Ctrl+Z works
+function imDelete(){
+  const im = IM.im, a = im && im.closest('a'); if (!im || !ed.contains(im)) return;
+  const el = a && ed.contains(a) && !a.textContent.trim() && a.querySelectorAll('img').length === 1 ? a : im, box = el.parentNode;
+  imHide(); History.mark();
+  const r = document.createRange(); r.setStartBefore(el); r.collapse(true); el.remove();
+  if (box !== ed && !box.textContent.trim() && !box.querySelector('img,br,input')){ box.appendChild(document.createElement('br')); r.setStart(box, 0); r.collapse(true); }
+  ed.focus({ preventScroll: true });
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  after(); History.snap(true);
+}
 
 // rotate, flip, crop: a new file, the <img> points to it
 async function imTransform(kind, box){
@@ -126,6 +144,8 @@ imBar.addEventListener('click', e => {
   const k = b.dataset.im;
   if (/^w\d+$/.test(k)) imWidth(+k.slice(1));
   else if (k === 'left' || k === 'center' || k === 'right') imAlign(k);
+  else if (k === 'copy') copyImage(IM.im);
+  else if (k === 'del') imDelete();
   else if (k === 'crop') imCropStart();
   else if (k === 'crop-no'){ imCropEnd(); imPlace(); }
   else if (k === 'crop-ok'){ const box = IM.crop; imCropEnd(); if (box && box.w > 0.01 && box.h > 0.01 && !(box.w > 0.99 && box.h > 0.99)) imTransform('crop', box).then(imPlace); else imPlace(); }
@@ -144,6 +164,9 @@ document.addEventListener('keydown', e => {
   if (!IM.im) return;
   if (e.key === 'Escape'){ if (IM.crop){ imCropEnd(); imPlace(); } else imHide(); return; }
   if (e.key === 'Enter' && IM.crop){ e.preventDefault(); imBar.querySelector('[data-im="crop-ok"]').click(); return; }
+  if (IM.crop && (e.key === 'Delete' || e.key === 'Backspace')){ e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey){ e.preventDefault(); e.stopImmediatePropagation(); imDelete(); return; }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'c'){ e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) copyImage(IM.im); return; }
   if (!/^(Control|Shift|Alt|Meta)$/.test(e.key)) imHide();
 }, true);
 [scroll1, scroll2].forEach(sc => sc.addEventListener('scroll', () => { if (IM.im) imPlace(); }, { passive: true }));
