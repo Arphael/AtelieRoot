@@ -89,7 +89,8 @@ async def main():
         await pg.set_viewport_size({'width': w, 'height': 760}); await pg.wait_for_timeout(60)
         diff = await pg.evaluate("""async () => { const wait = () => new Promise(r => setTimeout(r, 45));
           const look = () => [...bar.querySelectorAll('.tb')].map(x => { const r = x.getBoundingClientRect(); return (x.id || x.title) + ':' + Math.round(r.left) + '-' + Math.round(r.right); }).join('|');
-          let first = null; const out = [];
+          const still = async () => { let a = look(), same = 0; for (let i = 0; i < 60 && same < 6; i++){ await wait(); const b = look(); same = a === b ? same + 1 : 0; a = b; } };
+          let first = null; const out = []; await still();   // slow machines: the bar has already fitted the new width
           for (const id of window.__ids){ openDoc(id); updatePh(); refreshBar(); await wait(); const now = look(); if (first === null) first = now; else if (now !== first) out.push(findNode(id).name); }
           return out; }""")
         if diff: bad.append((w, diff))

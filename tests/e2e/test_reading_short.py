@@ -6,6 +6,10 @@ import asyncio
 from playwright.async_api import async_playwright
 from browser import URL, LAUNCH, engine
 errs = []; fails = []
+# the wheel has arrived (2 s at most) and nothing moved or faded for 6 looks in a row (3 s at most)
+SETTLED = """async top => { for (let i = 0; i < 40 && scroll.scrollTop === top && top + scroll.clientHeight < scroll.scrollHeight - 1; i++) await new Promise(r => setTimeout(r, 50));
+  let last = '', same = 0; for (let i = 0; i < 60 && same < 6; i++){ await new Promise(r => setTimeout(r, 50));
+  const now = scroll.scrollTop + '|' + [...ed.children].map(x => getComputedStyle(x).opacity).join(); same = now === last ? same + 1 : 0; last = now; } }"""
 def check(name, cond, extra=''):
   print(('OK   ' if cond else 'FALLO'), name, ('' if cond else '-> ' + str(extra)))
   if not cond: fails.append(name)
@@ -48,7 +52,8 @@ async def main():
     await pg.mouse.move(box[0], box[1])
     seen = set()
     for _ in range(45):
-      await pg.mouse.wheel(0, 100); await pg.wait_for_timeout(350)
+      top = await pg.evaluate('scroll.scrollTop'); await pg.mouse.wheel(0, 100); await pg.wait_for_timeout(350)
+      await pg.evaluate(SETTLED, top)                           # slow machines: the stop counts once the scroll and the fade have ended
       seen |= set(await pg.evaluate("[...ed.children].filter(x => +getComputedStyle(x).opacity > 0.9).map(x => x.textContent)"))
     want = ['Frase corta %d.%d' % (i, j) for i in range(3) for j in range(4)]
     missed = [w for w in want if w not in seen]
